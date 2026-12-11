@@ -1,12 +1,11 @@
 import { COMMON_WORDS, PARAGRAPHS } from '../data/words';
 import { createRandom, pick, randomInt, shuffle } from './random';
 
-export type TextVariant = 'words' | 'punctuation' | 'paragraphs';
+export type TextVariant = 'paragraphs' | 'punctuation';
 
 export const TEXT_VARIANTS: readonly { id: TextVariant; label: string }[] = [
-  { id: 'words', label: 'Words' },
-  { id: 'punctuation', label: 'Punctuation & numbers' },
   { id: 'paragraphs', label: 'Paragraphs' },
+  { id: 'punctuation', label: 'Punctuation & numbers' },
 ];
 
 export const isTextVariant = (value: unknown): value is TextVariant =>
@@ -95,8 +94,6 @@ export const generateText = (variant: TextVariant, seed: number): GeneratedText 
   const random = createRandom(seed);
 
   switch (variant) {
-    case 'words':
-      return { text: generateWords(WORD_COUNT, random).join(' '), paragraphStarts: [] };
     case 'punctuation':
       return {
         text: addPunctuation(generateWords(WORD_COUNT, random), random).join(' '),
