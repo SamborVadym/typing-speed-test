@@ -1,4 +1,4 @@
-import { loadFromStorage, saveToStorage } from '../../src/utils/storage';
+import { getSessionStorage, loadFromStorage, saveToStorage } from '../../src/utils/storage';
 
 const isNumber = (value: unknown): value is number => typeof value === 'number';
 
@@ -21,5 +21,22 @@ describe('storage', () => {
   it('ignores storage errors when saving', () => {
     const storage = { setItem: () => { throw new Error('full'); } } as unknown as Storage;
     expect(() => saveToStorage(storage, 'key', 1)).not.toThrow();
+  });
+});
+
+describe('blocked storage', () => {
+  it('getSessionStorage returns null when reading the property throws', () => {
+    const spy = jest.spyOn(window, 'sessionStorage', 'get').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError');
+    });
+
+    expect(getSessionStorage()).toBeNull();
+    spy.mockRestore();
+    expect(getSessionStorage()).toBe(window.sessionStorage);
+  });
+
+  it('load and save work without a storage', () => {
+    expect(loadFromStorage(null, 'key', isNumber, 7)).toBe(7);
+    expect(() => saveToStorage(null, 'key', 1)).not.toThrow();
   });
 });

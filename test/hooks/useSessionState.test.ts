@@ -14,3 +14,17 @@ describe('useSessionState', () => {
     expect(sessionStorage.getItem('count')).toBe('4');
   });
 });
+
+describe('useSessionState with blocked storage', () => {
+  it('mounts with the fallback instead of throwing', () => {
+    const spy = jest.spyOn(window, 'sessionStorage', 'get').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError');
+    });
+    const { result } = renderHook(() => useSessionState('count', (v): v is number => typeof v === 'number', 5));
+
+    expect(result.current[0]).toBe(5);
+    act(() => result.current[1](6));
+    expect(result.current[0]).toBe(6);
+    spy.mockRestore();
+  });
+});

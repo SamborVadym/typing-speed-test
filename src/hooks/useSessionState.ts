@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { loadFromStorage, saveToStorage } from '../utils/storage';
+import { getSessionStorage, loadFromStorage, saveToStorage } from '../utils/storage';
 
 /** useState that is kept in sessionStorage, so it lasts for the browser tab. */
 export const useSessionState = <T,>(
@@ -7,10 +7,10 @@ export const useSessionState = <T,>(
   isValid: (value: unknown) => value is T,
   fallback: T,
 ): [T, (value: T) => void] => {
-  const [value, setValue] = useState(() => loadFromStorage(sessionStorage, key, isValid, fallback));
+  const [value, setValue] = useState(() => loadFromStorage(getSessionStorage(), key, isValid, fallback));
 
   useEffect(() => {
-    saveToStorage(sessionStorage, key, value);
+    saveToStorage(getSessionStorage(), key, value);
   }, [key, value]);
 
   return [value, setValue];
