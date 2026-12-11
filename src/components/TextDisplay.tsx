@@ -14,6 +14,8 @@ interface TextDisplayProps {
   errorIndexes: readonly number[];
   /** Mistakes so far: the box shakes when it goes up. */
   mistakes: number;
+  /** Off on touch screens, where a shaking text box is unpleasant. */
+  shakeOnMistake: boolean;
   textStyle: TextSizeStyle;
 }
 
@@ -24,13 +26,14 @@ export const TextDisplay = ({
   hasError,
   errorIndexes,
   mistakes,
+  shakeOnMistake,
   textStyle,
 }: TextDisplayProps) => {
   const words = useMemo(() => splitIntoWords(text), [text]);
   const breaks = useMemo(() => new Set(paragraphStarts), [paragraphStarts]);
   const errors = useMemo(() => new Set(errorIndexes), [errorIndexes]);
   const { containerRef, caretRef } = useCaretScroll(textStyle.lineHeightPx);
-  const shakeRef = useShake(mistakes);
+  const shakeRef = useShake(mistakes, shakeOnMistake);
 
   return (
     <div ref={shakeRef}>

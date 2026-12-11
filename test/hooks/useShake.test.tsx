@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react';
 import { useShake } from '../../src/hooks/useShake';
 
-const Box = ({ count }: { count: number }) => {
-  const ref = useShake(count);
+const Box = ({ count, enabled = true }: { count: number; enabled?: boolean }) => {
+  const ref = useShake(count, enabled);
   return <div ref={ref} data-testid="box" />;
 };
 
@@ -29,6 +29,13 @@ describe('useShake', () => {
     rerender(<Box count={1} />);
     rerender(<Box count={0} />);
     expect(animate).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not shake when it is turned off, as on touch screens', () => {
+    const { rerender } = render(<Box count={0} enabled={false} />);
+    rerender(<Box count={1} enabled={false} />);
+
+    expect(animate).not.toHaveBeenCalled();
   });
 
   it('does not shake when the system asks for less motion', () => {

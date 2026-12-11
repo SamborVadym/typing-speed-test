@@ -205,7 +205,14 @@ describe('App', () => {
     }));
 
     const { unmount } = render(<App />);
+    const animate = jest.fn();
+    HTMLElement.prototype.animate = animate;
     begin();
+    // A wrong key on a touch screen does not shake the text.
+    const text = fullText();
+    const wrong = text[0] === 'x' ? 'y' : 'x';
+    fireEvent.change(input(), { target: { value: wrong } });
+    expect(animate).not.toHaveBeenCalled();
     fireEvent.blur(input());
     expect(screen.getByText('Tap the text to keep typing.')).toBeInTheDocument();
     expect(screen.queryByText(/press Esc to restart/)).not.toBeInTheDocument();
@@ -214,6 +221,9 @@ describe('App', () => {
     window.matchMedia = original;
     render(<App />);
     begin();
+    // ...but with a mouse and keyboard it does.
+    fireEvent.change(input(), { target: { value: wrong } });
+    expect(animate).toHaveBeenCalledTimes(1);
     fireEvent.blur(input());
     expect(screen.getByText('Click the text to keep typing.')).toBeInTheDocument();
     expect(screen.getByText(/press Esc to restart/)).toBeInTheDocument();

@@ -84,6 +84,7 @@ export const TypingArea = ({
           hasError={hasError}
           errorIndexes={errorIndexes}
           mistakes={mistakes}
+          shakeOnMistake={!isTouch}
           textStyle={textStyle}
         />
         <StartOverlay status={status} countdown={countdown} onStart={start} />
