@@ -8,7 +8,8 @@ export interface TestStats {
   /** Share of keystrokes that were right, in percent. */
   accuracy: number;
   correctChars: number;
-  incorrectChars: number;
+  /** Wrong key presses, including ones fixed later (with stop on error, the only kind). */
+  mistakes: number;
   elapsedMs: number;
 }
 
@@ -33,7 +34,7 @@ export const computeStats = (target: string, state: TypingState, elapsedMs: numb
     rawWpm: wordsPerMinute(state.typed.length, elapsedMs),
     accuracy: accuracyPercent(state.keystrokes, state.mistakes),
     correctChars,
-    incorrectChars: state.typed.length - correctChars,
+    mistakes: state.mistakes,
     elapsedMs,
   };
 };
