@@ -1,12 +1,12 @@
-import { COMMON_WORDS, SENTENCES } from '../data/words';
+import { COMMON_WORDS, PARAGRAPHS } from '../data/words';
 import { createRandom, pick, randomInt, shuffle } from './random';
 
-export type TextVariant = 'words' | 'punctuation' | 'sentences';
+export type TextVariant = 'words' | 'punctuation' | 'paragraphs';
 
 export const TEXT_VARIANTS: readonly { id: TextVariant; label: string }[] = [
   { id: 'words', label: 'Words' },
   { id: 'punctuation', label: 'Punctuation & numbers' },
-  { id: 'sentences', label: 'Sentences' },
+  { id: 'paragraphs', label: 'Paragraphs' },
 ];
 
 export const isTextVariant = (value: unknown): value is TextVariant =>
@@ -17,7 +17,7 @@ export const variantLabel = (variant: TextVariant): string =>
 
 /** Enough text for a fast typist (about 200 WPM) in the longest mode. */
 export const WORD_COUNT = 200;
-export const MIN_SENTENCES_LENGTH = 1200;
+export const MIN_PARAGRAPHS_LENGTH = 1200;
 
 const NUMBER_CHANCE = 0.1;
 const COMMA_CHANCE = 0.12;
@@ -64,32 +64,46 @@ export const addPunctuation = (words: readonly string[], random: () => number): 
   });
 };
 
-/** Shuffled sentences, reshuffled and repeated until the text is long enough. */
-export const generateSentences = (minLength: number, random: () => number): string => {
-  const sentences: string[] = [];
+export interface GeneratedText {
+  text: string;
+  /** Indexes where a new paragraph starts (after the first one). The text between them is a space. */
+  paragraphStarts: number[];
+}
+
+/** Shuffled paragraphs, reshuffled and repeated until the text is long enough. */
+export const generateParagraphs = (minLength: number, random: () => number): GeneratedText => {
+  const paragraphs: string[] = [];
+  const paragraphStarts: number[] = [];
   let length = 0;
 
   while (length < minLength) {
-    for (const sentence of shuffle(SENTENCES, random)) {
-      sentences.push(sentence);
-      length += sentence.length + 1;
+    for (const paragraph of shuffle(PARAGRAPHS, random)) {
+      if (length > 0) {
+        paragraphStarts.push(length);
+      }
+
+      paragraphs.push(paragraph);
+      length += paragraph.length + 1;
     }
   }
 
-  return sentences.join(' ');
+  return { text: paragraphs.join(' '), paragraphStarts };
 };
 
 /** The text to type for a variant; the same seed always gives the same text. */
-export const generateText = (variant: TextVariant, seed: number): string => {
+export const generateText = (variant: TextVariant, seed: number): GeneratedText => {
   const random = createRandom(seed);
 
   switch (variant) {
     case 'words':
-      return generateWords(WORD_COUNT, random).join(' ');
+      return { text: generateWords(WORD_COUNT, random).join(' '), paragraphStarts: [] };
     case 'punctuation':
-      return addPunctuation(generateWords(WORD_COUNT, random), random).join(' ');
-    case 'sentences':
-      return generateSentences(MIN_SENTENCES_LENGTH, random);
+      return {
+        text: addPunctuation(generateWords(WORD_COUNT, random), random).join(' '),
+        paragraphStarts: [],
+      };
+    case 'paragraphs':
+      return generateParagraphs(MIN_PARAGRAPHS_LENGTH, random);
   }
 };
 

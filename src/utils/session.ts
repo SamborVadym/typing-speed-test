@@ -32,6 +32,7 @@ export const handleInput = (
   value: string,
   now: number,
   durationMs: number,
+  stopOnError = false,
 ): TestSession => {
   if (session.status === 'finished') {
     return session;
@@ -43,7 +44,7 @@ export const handleInput = (
     return finishAt(session, startedAt + durationMs);
   }
 
-  const typing = applyInput(session.typing, target, value);
+  const typing = applyInput(session.typing, target, value, stopOnError);
   const running: TestSession = { ...session, status: 'running', typing, startedAt };
 
   return typing.typed.length >= target.length ? finishAt(running, now) : running;

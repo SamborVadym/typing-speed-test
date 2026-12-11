@@ -16,6 +16,7 @@ export const App = () => {
           settings={test.settings}
           onSelectDuration={test.selectDuration}
           onSelectVariant={test.selectVariant}
+          onToggleStopOnError={test.toggleStopOnError}
         />
       </header>
       {test.status === 'finished' ? (

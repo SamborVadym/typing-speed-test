@@ -24,7 +24,7 @@ describe('stats', () => {
 
   it('combines everything', () => {
     const target = 'hello world';
-    const stats = computeStats(target, { typed: 'hellx worl', keystrokes: 12, mistakes: 3 }, 6000);
+    const stats = computeStats(target, { typed: 'hellx worl', keystrokes: 12, mistakes: 3, hasError: false }, 6000);
 
     expect(stats).toEqual({
       wpm: 18,

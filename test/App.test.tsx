@@ -26,6 +26,7 @@ describe('App', () => {
 
   it('highlights correct and wrong characters and moves the caret', () => {
     render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Stop on error' }));
     const text = fullText();
     const wrong = text[1] === 'x' ? 'y' : 'x';
 
@@ -66,12 +67,28 @@ describe('App', () => {
     expect(screen.getByText('New personal best!')).toBeInTheDocument();
   });
 
+  it('stops the caret on a wrong letter by default', () => {
+    render(<App />);
+    const text = fullText();
+    const wrong = text[1] === 'x' ? 'y' : 'x';
+    expect(screen.getByRole('button', { name: 'Stop on error' })).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.change(input(), { target: { value: `${text[0]}${wrong}` } });
+
+    expect(input()).toHaveValue(text[0]);
+    const chars = screen.getByTestId('text-display').querySelectorAll('[data-state]');
+    expect(chars[1]).toHaveAttribute('data-state', 'incorrect');
+    expect(chars[1]).toContainElement(screen.getByTestId('caret'));
+    expect(chars[2]).toHaveAttribute('data-state', 'pending');
+  });
+
   it('switches text variant and time', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Sentences' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Paragraphs' }));
     fireEvent.click(screen.getByRole('button', { name: '60s' }));
 
-    expect(screen.getByRole('button', { name: 'Sentences' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Paragraphs' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getAllByTestId('paragraph-break').length).toBeGreaterThan(0);
     expect(screen.getByLabelText('Time left')).toHaveTextContent('60');
     expect(fullText()).toMatch(/^[A-Z]/);
   });

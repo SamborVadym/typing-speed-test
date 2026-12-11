@@ -1,10 +1,13 @@
-import { COMMON_WORDS, SENTENCES } from '../../src/data/words';
+import { COMMON_WORDS, PARAGRAPHS } from '../../src/data/words';
 
 describe('word data', () => {
-  it('has lowercase single words and unique sentences', () => {
+  it('has lowercase single words and unique paragraphs', () => {
     COMMON_WORDS.forEach((word) => expect(word).toMatch(/^[a-z]+$/));
     expect(new Set(COMMON_WORDS).size).toBe(COMMON_WORDS.length);
-    expect(new Set(SENTENCES).size).toBe(SENTENCES.length);
-    SENTENCES.forEach((sentence) => expect(sentence).toMatch(/^[A-Z].*[.?!]$/));
+    expect(new Set(PARAGRAPHS).size).toBe(PARAGRAPHS.length);
+    PARAGRAPHS.forEach((paragraph) => {
+      expect(paragraph).toMatch(/^[A-Z].*[.?!]$/);
+      expect(paragraph).not.toMatch(/\s{2}/);
+    });
   });
 });
