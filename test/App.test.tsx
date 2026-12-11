@@ -10,6 +10,12 @@ jest.mock('../src/utils/certificatePdf', () => ({
 const input = () => screen.getByLabelText('Type the text here');
 const fullText = () => screen.getByTestId('text-display').textContent ?? '';
 
+/** Presses Start and lets the 3-second countdown run out, so typing begins. */
+const begin = () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Start typing' }));
+  act(() => jest.advanceTimersByTime(3000));
+};
+
 describe('App', () => {
   beforeEach(() => {
     jest.useFakeTimers();
@@ -26,13 +32,75 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Paragraphs' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: '60s' })).toHaveAttribute('aria-pressed', 'true');
     expect(input()).toHaveFocus();
-    expect(screen.getByText('The timer starts with your first key.')).toBeInTheDocument();
+    expect(screen.getByText(/The timer starts after a 3-second countdown/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start typing' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Your results' })).not.toBeInTheDocument();
+  });
+
+  it('does not start the timer on a key press, only after Start and a 3-second countdown', () => {
+    render(<App />);
+
+    // Stray keys before Start are ignored: nothing is typed and the time does not move.
+    fireEvent.change(input(), { target: { value: 'x' } });
+    expect(input()).toHaveValue('');
+    act(() => jest.advanceTimersByTime(5000));
+    expect(screen.getByLabelText('Time left')).toHaveTextContent('60');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start typing' }));
+    expect(screen.getByTestId('countdown')).toHaveTextContent('3');
+    expect(screen.queryByRole('button', { name: 'Start typing' })).not.toBeInTheDocument();
+
+    // Keys during the countdown are ignored too.
+    fireEvent.change(input(), { target: { value: 'x' } });
+    expect(input()).toHaveValue('');
+    act(() => jest.advanceTimersByTime(1100));
+    expect(screen.getByTestId('countdown')).toHaveTextContent('2');
+    act(() => jest.advanceTimersByTime(1000));
+    expect(screen.getByTestId('countdown')).toHaveTextContent('1');
+
+    act(() => jest.advanceTimersByTime(1000));
+    expect(screen.queryByTestId('countdown')).not.toBeInTheDocument();
+    expect(input()).toHaveFocus();
+    expect(screen.getByLabelText('Time left')).toHaveTextContent('60');
+
+    const text = fullText();
+    fireEvent.change(input(), { target: { value: text[0] } });
+    expect(input()).toHaveValue(text[0]);
+    act(() => jest.advanceTimersByTime(2000));
+    expect(screen.getByLabelText('Time left')).toHaveTextContent('58');
+  });
+
+  it('starts with Enter, and Esc during the countdown cancels it', () => {
+    render(<App />);
+
+    fireEvent.keyDown(input(), { key: 'Enter' });
+    expect(screen.getByTestId('countdown')).toBeInTheDocument();
+    // A second Enter does not restart the countdown.
+    act(() => jest.advanceTimersByTime(2000));
+    fireEvent.keyDown(input(), { key: 'Enter' });
+    expect(screen.getByTestId('countdown')).toHaveTextContent('1');
+
+    fireEvent.keyDown(input(), { key: 'Escape' });
+    expect(screen.queryByTestId('countdown')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start typing' })).toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(5000));
+    expect(screen.getByLabelText('Time left')).toHaveTextContent('60');
+  });
+
+  it('goes back to the Start button when a setting changes during the countdown', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Start typing' }));
+
+    fireEvent.click(screen.getByRole('button', { name: '30s' }));
+
+    expect(screen.getByRole('button', { name: 'Start typing' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Time left')).toHaveTextContent('30');
   });
 
   it('highlights correct and wrong characters and moves the caret', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Stop on error' }));
+    begin();
     const text = fullText();
     const wrong = text[1] === 'x' ? 'y' : 'x';
 
@@ -57,6 +125,7 @@ describe('App', () => {
 
   it('shows results and history after the text is done', () => {
     render(<App />);
+    begin();
     fireEvent.change(input(), { target: { value: fullText() } });
 
     const results = screen.getByRole('region', { name: 'Results' });
@@ -68,24 +137,27 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
     expect(input()).toHaveFocus();
-    act(() => jest.advanceTimersByTime(1000));
+    begin();
     fireEvent.change(input(), { target: { value: fullText() } });
     expect(screen.getAllByRole('row')).toHaveLength(3);
   });
 
   it('celebrates a new personal best', () => {
     render(<App />);
+    begin();
     fireEvent.change(input(), { target: { value: fullText().slice(0, 10) } });
     act(() => jest.advanceTimersByTime(61_000));
     expect(screen.getByRole('region', { name: 'Results' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'New text' }));
+    begin();
     fireEvent.change(input(), { target: { value: fullText() } });
     expect(screen.getByText('New personal best!')).toBeInTheDocument();
   });
 
   it('stops the caret on a wrong letter by default', () => {
     render(<App />);
+    begin();
     const text = fullText();
     const wrong = text[1] === 'x' ? 'y' : 'x';
     expect(screen.getByRole('button', { name: 'Stop on error' })).toHaveAttribute('aria-pressed', 'true');
@@ -106,6 +178,7 @@ describe('App', () => {
 
   it('restarts with Esc, but Esc in the certificate dialog only closes it', () => {
     render(<App />);
+    begin();
     const text = fullText();
 
     fireEvent.change(input(), { target: { value: text.slice(0, 5) } });
@@ -113,6 +186,7 @@ describe('App', () => {
     fireEvent.keyDown(input(), { key: 'Escape' });
     expect(input()).toHaveValue('');
     expect(fullText()).toBe(text);
+    begin();
 
     fireEvent.change(input(), { target: { value: text } });
     fireEvent.click(screen.getByRole('button', { name: 'Get certificate' }));
@@ -131,19 +205,23 @@ describe('App', () => {
     }));
 
     const { unmount } = render(<App />);
+    begin();
     fireEvent.blur(input());
-    expect(screen.getByText('Tap the text to start typing.')).toBeInTheDocument();
+    expect(screen.getByText('Tap the text to keep typing.')).toBeInTheDocument();
     expect(screen.queryByText(/press Esc to restart/)).not.toBeInTheDocument();
 
     unmount();
     window.matchMedia = original;
     render(<App />);
-    expect(screen.getByText('Click the text to focus and start typing.')).toBeInTheDocument();
+    begin();
+    fireEvent.blur(input());
+    expect(screen.getByText('Click the text to keep typing.')).toBeInTheDocument();
     expect(screen.getByText(/press Esc to restart/)).toBeInTheDocument();
   });
 
   it('changes the text size and the theme', () => {
     render(<App />);
+    begin();
 
     fireEvent.click(screen.getByRole('button', { name: 'Large' }));
     expect(screen.getByTestId('text-display')).toHaveClass('text-3xl');
@@ -162,6 +240,7 @@ describe('App', () => {
   it('shows your mistakes and lets you practise those words', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Stop on error' }));
+    begin();
     const text = fullText();
     const wrong = text[0] === 'x' ? 'y' : 'x';
     const firstWord = text.split(' ')[0] as string;
@@ -179,6 +258,7 @@ describe('App', () => {
     expect(screen.getByText(/Practice: the words you got wrong/)).toBeInTheDocument();
     expect(new Set(fullText().split(' '))).toEqual(new Set([firstWord]));
 
+    begin();
     fireEvent.change(input(), { target: { value: fullText() } });
     expect(screen.getByText('No mistakes this time. Clean run!')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Get certificate' })).not.toBeInTheDocument();
@@ -187,6 +267,7 @@ describe('App', () => {
   it('offers a certificate after the test', async () => {
     const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
     render(<App />);
+    begin();
     fireEvent.change(input(), { target: { value: fullText() } });
 
     fireEvent.click(screen.getByRole('button', { name: 'Get certificate' }));
@@ -235,6 +316,7 @@ describe('App', () => {
 
   it('opens the certificate form in a modal that Esc and the backdrop close', () => {
     render(<App />);
+    begin();
     fireEvent.change(input(), { target: { value: fullText() } });
     const openButton = screen.getByRole('button', { name: 'Get certificate' });
 
@@ -265,6 +347,7 @@ describe('App', () => {
     });
 
     render(<App />);
+    begin();
     fireEvent.change(input(), { target: { value: fullText() } });
     fireEvent.click(screen.getByRole('button', { name: 'Get certificate' }));
 
@@ -275,6 +358,7 @@ describe('App', () => {
 
   it('switches text variant and time', () => {
     render(<App />);
+    begin();
     fireEvent.click(screen.getByRole('button', { name: 'Paragraphs' }));
     fireEvent.click(screen.getByRole('button', { name: '60s' }));
 

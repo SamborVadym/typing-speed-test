@@ -2,6 +2,9 @@ import { applyInput, countCorrectChars, initialTypingState, type TypingState } f
 
 export type SessionStatus = 'idle' | 'running' | 'finished';
 
+/** What the page shows: a session status, or the countdown between Start and the timer. */
+export type TestStatus = SessionStatus | 'countdown';
+
 /** Progress after one input, for the speed chart. */
 export interface ProgressPoint {
   /** Milliseconds since the start. */
@@ -17,6 +20,9 @@ export interface TestSession {
   startedAt: number | null;
   endedAt: number | null;
 }
+
+/** How long the countdown lasts between pressing Start and the timer starting. */
+export const COUNTDOWN_MS = 3000;
 
 export const createSession = (): TestSession => ({
   status: 'idle',
@@ -34,6 +40,14 @@ const finishAt = (session: TestSession, endedAt: number): TestSession => ({
 
 const isTimeUp = (startedAt: number, now: number, durationMs: number): boolean =>
   now - startedAt >= durationMs;
+
+/** Starts the timer of an idle test, at the moment the countdown ended. */
+export const startSession = (session: TestSession, now: number): TestSession =>
+  session.status === 'idle' ? { ...session, status: 'running', startedAt: now } : session;
+
+/** The number to show during the countdown: 3, 2, 1. */
+export const getCountdownSeconds = (endsAt: number, now: number): number =>
+  Math.max(1, Math.ceil((endsAt - now) / 1000));
 
 /** Handles a change of the input. The first change starts the timer. */
 export const handleInput = (

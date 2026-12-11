@@ -6,12 +6,16 @@ import { isRestartShortcut } from '../utils/shortcuts';
 import { buildPracticeText, missedKeys, missedWords } from '../utils/mistakes';
 import { newSeed } from '../utils/random';
 import {
+  COUNTDOWN_MS,
   createSession,
+  getCountdownSeconds,
   getElapsedMs,
   getRemainingSeconds,
   handleInput,
   handleTick,
+  startSession,
   type TestSession,
+  type TestStatus,
 } from '../utils/session';
 import {
   defaultSettings,
@@ -35,6 +39,8 @@ export const useTypingTest = () => {
   const [session, setSession] = useState<TestSession>(createSession);
   /** Words to practise after a test; null for a normal text. */
   const [practiceWords, setPracticeWords] = useState<readonly string[] | null>(null);
+  /** When the countdown after pressing Start ends; null when there is no countdown. */
+  const [countdownEndsAt, setCountdownEndsAt] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const { history, best, isNewBest, record } = useHistory();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -51,6 +57,7 @@ export const useTypingTest = () => {
   const isPractice = practiceWords !== null;
   const isRunning = session.status === 'running';
   const isFinished = session.status === 'finished';
+  const status: TestStatus = isFinished ? 'finished' : countdownEndsAt !== null ? 'countdown' : session.status;
   const { errorIndexes } = session.typing;
   const missed = useMemo(
     () => ({
@@ -74,6 +81,25 @@ export const useTypingTest = () => {
 
     return () => clearInterval(timer);
   }, [isRunning, durationMs]);
+
+  useEffect(() => {
+    if (countdownEndsAt === null) {
+      return undefined;
+    }
+
+    const timer = setInterval(() => {
+      const time = Date.now();
+      setNow(time);
+
+      if (time >= countdownEndsAt) {
+        setCountdownEndsAt(null);
+        setSession((current) => startSession(current, countdownEndsAt));
+        inputRef.current?.focus();
+      }
+    }, TICK_MS);
+
+    return () => clearInterval(timer);
+  }, [countdownEndsAt]);
 
   const stats = useMemo(
     () => computeStats(text, session.typing, getElapsedMs(session, now)),
@@ -113,36 +139,60 @@ export const useTypingTest = () => {
       const time = Date.now();
       const { value } = event.target;
       setNow(time);
+      // Keys before Start, during the countdown and after the end are ignored.
       setSession((current) =>
-        handleInput(current, text, value, time, durationMs, settings.stopOnError),
+        current.status === 'running'
+          ? handleInput(current, text, value, time, durationMs, settings.stopOnError)
+          : current,
       );
     },
     [text, durationMs, settings.stopOnError],
   );
 
-  const onKeyDown = useCallback((event: KeyboardEvent<HTMLInputElement>) => {
-    if (BLOCKED_KEYS.has(event.key)) {
-      event.preventDefault();
-    }
+  /** Back to the Start button, cancelling a countdown. */
+  const reset = useCallback(() => {
+    setSession(createSession());
+    setCountdownEndsAt(null);
+    inputRef.current?.focus();
   }, []);
+
+  /** Starts the countdown; the timer and typing begin when it ends. */
+  const start = useCallback(() => {
+    if (session.status !== 'idle' || countdownEndsAt !== null) {
+      return;
+    }
+
+    const time = Date.now();
+    setNow(time);
+    setCountdownEndsAt(time + COUNTDOWN_MS);
+    inputRef.current?.focus();
+  }, [session.status, countdownEndsAt]);
+
+  const onKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLInputElement>) => {
+      if (BLOCKED_KEYS.has(event.key)) {
+        event.preventDefault();
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        start();
+      }
+    },
+    [start],
+  );
 
   const onPaste = useCallback((event: ClipboardEvent<HTMLInputElement>) => {
     event.preventDefault();
   }, []);
 
   /** Same text again, from the start. */
-  const restart = useCallback(() => {
-    setSession(createSession());
-    inputRef.current?.focus();
-  }, []);
+  const restart = reset;
 
   /** A new random text, from the start. Also leaves practice. */
   const newText = useCallback(() => {
     setPracticeWords(null);
     setSeed(newSeed());
-    setSession(createSession());
-    inputRef.current?.focus();
-  }, []);
+    reset();
+  }, [reset]);
 
   useEffect(() => {
     const onWindowKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -159,10 +209,9 @@ export const useTypingTest = () => {
   const selectDuration = useCallback(
     (duration: Duration) => {
       setSettings({ ...settings, duration });
-      setSession(createSession());
-      inputRef.current?.focus();
+      reset();
     },
-    [settings, setSettings],
+    [settings, setSettings, reset],
   );
 
   const selectVariant = useCallback(
@@ -170,25 +219,22 @@ export const useTypingTest = () => {
       setSettings({ ...settings, variant });
       setPracticeWords(null);
       setSeed(newSeed());
-      setSession(createSession());
-      inputRef.current?.focus();
+      reset();
     },
-    [settings, setSettings],
+    [settings, setSettings, reset],
   );
 
   const toggleStopOnError = useCallback(() => {
     setSettings({ ...settings, stopOnError: !settings.stopOnError });
-    setSession(createSession());
-    inputRef.current?.focus();
-  }, [settings, setSettings]);
+    reset();
+  }, [settings, setSettings, reset]);
 
   /** A new text made of the words you got wrong in this test. */
   const practiceMissedWords = useCallback(() => {
     setPracticeWords(missed.words.map(({ word }) => word));
     setSeed(newSeed());
-    setSession(createSession());
-    inputRef.current?.focus();
-  }, [missed.words]);
+    reset();
+  }, [missed.words, reset]);
 
   return {
     settings,
@@ -203,7 +249,9 @@ export const useTypingTest = () => {
     missedKeys: missed.keys,
     keyHeat: missed.keyHeat,
     chart,
-    status: session.status,
+    status,
+    countdown: countdownEndsAt === null ? null : getCountdownSeconds(countdownEndsAt, now),
+    start,
     stats,
     remainingSeconds: getRemainingSeconds(session, now, durationMs),
     history,
