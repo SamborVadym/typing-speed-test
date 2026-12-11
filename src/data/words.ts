@@ -1,4 +1,4 @@
-/** Common English words, all lowercase, used by the "Words" and "Punctuation & numbers" texts. */
+/** Common English words, all lowercase, used by the "Punctuation & numbers" text. */
 export const COMMON_WORDS: readonly string[] = [
   'the', 'be', 'of', 'and', 'a', 'to', 'in', 'he', 'have', 'it', 'that', 'for', 'they', 'with', 'as',
   'not', 'on', 'she', 'at', 'by', 'this', 'we', 'you', 'do', 'but', 'from', 'or', 'which', 'one',

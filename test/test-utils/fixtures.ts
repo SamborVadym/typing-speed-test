@@ -5,7 +5,7 @@ export const makeResult = (overrides: Partial<TestResult> = {}): TestResult => (
   rawWpm: 55,
   accuracy: 95,
   duration: 30,
-  variant: 'words',
+  variant: 'paragraphs',
   finishedAt: 1_700_000_000_000,
   ...overrides,
 });

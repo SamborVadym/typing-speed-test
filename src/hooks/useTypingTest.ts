@@ -149,6 +149,7 @@ export const useTypingTest = () => {
     paragraphStarts,
     typed: session.typing.typed,
     hasError: session.typing.hasError,
+    errorIndexes: session.typing.errorIndexes,
     status: session.status,
     stats,
     remainingSeconds: getRemainingSeconds(session, now, durationMs),

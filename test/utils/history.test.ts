@@ -15,7 +15,7 @@ describe('history', () => {
     expect(isTestResult({ ...makeResult(), rawWpm: Number.NaN })).toBe(false);
     expect(isTestResult({ ...makeResult(), accuracy: null })).toBe(false);
     expect(isTestResult({ ...makeResult(), finishedAt: undefined })).toBe(false);
-    expect(isTestResult({ ...makeResult(), duration: 45 })).toBe(false);
+    expect(isTestResult({ ...makeResult(), duration: 15 })).toBe(false);
     expect(isTestResult({ ...makeResult(), variant: 'x' })).toBe(false);
     expect(isTestResult(null)).toBe(false);
     expect(isHistory([makeResult()])).toBe(true);

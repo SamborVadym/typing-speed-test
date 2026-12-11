@@ -1,6 +1,6 @@
 import { isTextVariant, type TextVariant } from './text';
 
-export const DURATIONS = [15, 30, 60] as const;
+export const DURATIONS = [30, 45, 60] as const;
 export type Duration = (typeof DURATIONS)[number];
 
 export interface Settings {
@@ -12,7 +12,7 @@ export interface Settings {
 
 export const SETTINGS_KEY = 'typing-speed-test:settings';
 
-export const defaultSettings: Settings = { duration: 30, variant: 'words', stopOnError: true };
+export const defaultSettings: Settings = { duration: 30, variant: 'paragraphs', stopOnError: true };
 
 export const isDuration = (value: unknown): value is Duration =>
   DURATIONS.some((duration) => duration === value);

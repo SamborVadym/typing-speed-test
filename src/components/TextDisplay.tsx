@@ -9,11 +9,19 @@ interface TextDisplayProps {
   paragraphStarts: readonly number[];
   typed: string;
   hasError: boolean;
+  errorIndexes: readonly number[];
 }
 
-export const TextDisplay = ({ text, paragraphStarts, typed, hasError }: TextDisplayProps) => {
+export const TextDisplay = ({
+  text,
+  paragraphStarts,
+  typed,
+  hasError,
+  errorIndexes,
+}: TextDisplayProps) => {
   const words = useMemo(() => splitIntoWords(text), [text]);
   const breaks = useMemo(() => new Set(paragraphStarts), [paragraphStarts]);
+  const errors = useMemo(() => new Set(errorIndexes), [errorIndexes]);
   const { containerRef, caretRef } = useCaretScroll();
 
   return (
@@ -31,7 +39,7 @@ export const TextDisplay = ({ text, paragraphStarts, typed, hasError }: TextDisp
             {[...word.text].map((char, offset) => {
               const index = word.start + offset;
               const isCaret = index === typed.length;
-              const state = getCharState(text, typed, index, hasError);
+              const state = getCharState(text, typed, index, hasError, errors);
 
               return (
                 <span

@@ -17,7 +17,7 @@ describe('App', () => {
     render(<App />);
 
     expect(screen.getByRole('heading', { name: 'Typing Speed Test' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Words' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Paragraphs' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: '30s' })).toHaveAttribute('aria-pressed', 'true');
     expect(input()).toHaveFocus();
     expect(screen.getByText('The timer starts with your first key.')).toBeInTheDocument();
@@ -46,7 +46,7 @@ describe('App', () => {
 
     const results = screen.getByRole('region', { name: 'Results' });
     expect(within(results).getByTestId('result-accuracy')).toHaveTextContent('100%');
-    expect(screen.getByRole('region', { name: 'Your results' })).toHaveTextContent('Words, 30s');
+    expect(screen.getByRole('region', { name: 'Your results' })).toHaveTextContent('Paragraphs, 30s');
     expect(screen.queryByText('New personal best!')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
@@ -80,6 +80,11 @@ describe('App', () => {
     expect(chars[1]).toHaveAttribute('data-state', 'incorrect');
     expect(chars[1]).toContainElement(screen.getByTestId('caret'));
     expect(chars[2]).toHaveAttribute('data-state', 'pending');
+
+    fireEvent.change(input(), { target: { value: text.slice(0, 2) } });
+    const fixed = screen.getByTestId('text-display').querySelectorAll('[data-state]');
+    expect(fixed[0]).toHaveAttribute('data-state', 'correct');
+    expect(fixed[1]).toHaveAttribute('data-state', 'corrected');
   });
 
   it('switches text variant and time', () => {

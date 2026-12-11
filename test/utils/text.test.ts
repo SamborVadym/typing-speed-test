@@ -21,7 +21,7 @@ const sequence = (values: number[]) => {
 
 describe('text variants', () => {
   it('recognises variants and their labels', () => {
-    expect(TEXT_VARIANTS.map(({ id }) => id)).toEqual(['words', 'punctuation', 'paragraphs']);
+    expect(TEXT_VARIANTS.map(({ id }) => id)).toEqual(['paragraphs', 'punctuation']);
     expect(isTextVariant('paragraphs')).toBe(true);
     expect(isTextVariant('quotes')).toBe(false);
     expect(variantLabel('punctuation')).toBe('Punctuation & numbers');
@@ -88,12 +88,11 @@ describe('generateParagraphs', () => {
 
 describe('generateText', () => {
   it('builds each variant and repeats for the same seed', () => {
-    const words = generateText('words', 9);
+    const punctuation = generateText('punctuation', 9);
 
-    expect(words.text.split(' ')).toHaveLength(WORD_COUNT);
-    expect(words.text).toBe(words.text.toLowerCase());
-    expect(words.paragraphStarts).toEqual([]);
-    expect(generateText('words', 9)).toEqual(words);
+    expect(punctuation.text.split(' ')).toHaveLength(WORD_COUNT);
+    expect(punctuation.paragraphStarts).toEqual([]);
+    expect(generateText('punctuation', 9)).toEqual(punctuation);
     expect(generateText('punctuation', 9).text).toMatch(/^[A-Z0-9]/);
     expect(generateText('punctuation', 9).text).toMatch(/[.?!]$/);
     expect(generateText('paragraphs', 9).text.length).toBeGreaterThanOrEqual(MIN_PARAGRAPHS_LENGTH);

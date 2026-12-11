@@ -23,7 +23,7 @@ describe('useTypingTest', () => {
     const { result } = renderHook(() => useTypingTest());
 
     expect(result.current.status).toBe('idle');
-    expect(result.current.settings).toEqual({ duration: 30, variant: 'words', stopOnError: true });
+    expect(result.current.settings).toEqual({ duration: 30, variant: 'paragraphs', stopOnError: true });
     expect(result.current.remainingSeconds).toBe(30);
     expect(result.current.text.length).toBeGreaterThan(100);
   });
@@ -76,20 +76,20 @@ describe('useTypingTest', () => {
     const { result } = renderHook(() => useTypingTest());
 
     typeText(result, 'x');
-    act(() => result.current.selectDuration(15));
+    act(() => result.current.selectDuration(45));
     expect(result.current.status).toBe('idle');
-    expect(result.current.remainingSeconds).toBe(15);
+    expect(result.current.remainingSeconds).toBe(45);
 
     act(() => result.current.selectVariant('paragraphs'));
     expect(result.current.settings).toEqual({
-      duration: 15,
+      duration: 45,
       variant: 'paragraphs',
       stopOnError: true,
     });
     expect(result.current.paragraphStarts.length).toBeGreaterThan(0);
     expect(result.current.text).toMatch(/^[A-Z]/);
     expect(JSON.parse(sessionStorage.getItem(SETTINGS_KEY) ?? '{}')).toEqual({
-      duration: 15,
+      duration: 45,
       variant: 'paragraphs',
       stopOnError: true,
     });
