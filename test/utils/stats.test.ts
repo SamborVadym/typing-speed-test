@@ -31,7 +31,7 @@ describe('stats', () => {
       rawWpm: 20,
       accuracy: 75,
       correctChars: 9,
-      incorrectChars: 1,
+      mistakes: 3,
       elapsedMs: 6000,
     });
   });

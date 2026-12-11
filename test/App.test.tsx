@@ -41,6 +41,12 @@ describe('App', () => {
     expect(chars[2]).toHaveAttribute('data-state', 'pending');
     expect(chars[2]).toContainElement(screen.getByTestId('caret'));
     expect(screen.getByLabelText('Live accuracy')).toHaveTextContent('50%');
+
+    // Free typing: the wrong letter stays, so raw WPM differs and is shown.
+    fireEvent.change(input(), { target: { value: `${text[0]}${wrong}${text.slice(2)}` } });
+    const results = screen.getByRole('region', { name: 'Results' });
+    expect(within(results).getByText('Raw WPM')).toBeInTheDocument();
+    expect(within(results).getByText('Mistakes').nextElementSibling).toHaveTextContent('1');
   });
 
   it('shows results and history after the text is done', () => {
@@ -49,6 +55,8 @@ describe('App', () => {
 
     const results = screen.getByRole('region', { name: 'Results' });
     expect(within(results).getByTestId('result-accuracy')).toHaveTextContent('100%');
+    expect(within(results).getByText('Mistakes')).toBeInTheDocument();
+    expect(within(results).queryByText('Raw WPM')).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Your results' })).toHaveTextContent('Paragraphs, 60s');
     expect(screen.queryByText('New personal best!')).not.toBeInTheDocument();
 
