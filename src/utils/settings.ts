@@ -12,7 +12,7 @@ export interface Settings {
 
 export const SETTINGS_KEY = 'typing-speed-test:settings';
 
-export const defaultSettings: Settings = { duration: 30, variant: 'paragraphs', stopOnError: true };
+export const defaultSettings: Settings = { duration: 60, variant: 'paragraphs', stopOnError: true };
 
 export const isDuration = (value: unknown): value is Duration =>
   DURATIONS.some((duration) => duration === value);

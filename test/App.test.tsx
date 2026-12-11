@@ -21,7 +21,7 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { name: 'Typing Speed Test' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Paragraphs' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: '30s' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: '60s' })).toHaveAttribute('aria-pressed', 'true');
     expect(input()).toHaveFocus();
     expect(screen.getByText('The timer starts with your first key.')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Your results' })).not.toBeInTheDocument();
@@ -49,7 +49,7 @@ describe('App', () => {
 
     const results = screen.getByRole('region', { name: 'Results' });
     expect(within(results).getByTestId('result-accuracy')).toHaveTextContent('100%');
-    expect(screen.getByRole('region', { name: 'Your results' })).toHaveTextContent('Paragraphs, 30s');
+    expect(screen.getByRole('region', { name: 'Your results' })).toHaveTextContent('Paragraphs, 60s');
     expect(screen.queryByText('New personal best!')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
@@ -62,7 +62,7 @@ describe('App', () => {
   it('celebrates a new personal best', () => {
     render(<App />);
     fireEvent.change(input(), { target: { value: fullText().slice(0, 10) } });
-    act(() => jest.advanceTimersByTime(31_000));
+    act(() => jest.advanceTimersByTime(61_000));
     expect(screen.getByRole('region', { name: 'Results' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'New text' }));
