@@ -108,6 +108,10 @@ describe('App', () => {
     fireEvent.change(input(), { target: { value: `${wrong}${text.slice(1)}` } });
     const mistakes = screen.getByRole('region', { name: 'Your mistakes' });
     expect(within(mistakes).getByText(firstWord)).toBeInTheDocument();
+    const missedKey = (text[0] as string).toLowerCase();
+    const heatmap = within(mistakes).getByTestId('keyboard-heatmap');
+    expect(within(heatmap).getByText(missedKey)).toHaveAttribute('data-level', '3');
+    expect(within(heatmap).getByText('space')).toHaveAttribute('data-level', '0');
     expect(screen.getByRole('button', { name: 'Get certificate' })).toBeInTheDocument();
 
     fireEvent.click(within(mistakes).getByRole('button', { name: 'Practice these words' }));

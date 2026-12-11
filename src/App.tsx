@@ -33,6 +33,7 @@ export const App = () => {
           <MistakesBreakdown
             missedWords={test.missedWords}
             missedKeys={test.missedKeys}
+            keyHeat={test.keyHeat}
             onPractice={test.practiceMissedWords}
           />
           {test.lastResult !== null && <CertificatePanel {...certificate} />}

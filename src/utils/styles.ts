@@ -1,3 +1,4 @@
+import type { HeatLevel } from './keyboard';
 import type { CharState } from './typing';
 
 const CHAR_CLASSES: Record<CharState, string> = {
@@ -13,3 +14,12 @@ export const optionClassName = (isSelected: boolean): string =>
   isSelected
     ? 'rounded-md px-3 py-1 text-sm font-medium bg-amber-400 text-slate-900'
     : 'rounded-md px-3 py-1 text-sm font-medium text-slate-400 hover:text-slate-100';
+
+const HEAT_CLASSES: Record<HeatLevel, string> = {
+  0: 'bg-slate-800 text-slate-500',
+  1: 'bg-rose-500/25 text-rose-200',
+  2: 'bg-rose-500/55 text-white',
+  3: 'bg-rose-500 text-white font-bold',
+};
+
+export const heatClassName = (level: HeatLevel): string => HEAT_CLASSES[level];
