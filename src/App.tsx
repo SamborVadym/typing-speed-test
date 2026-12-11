@@ -24,7 +24,11 @@ export const App = () => {
       </header>
       {test.status === 'finished' ? (
         <>
-          <Results stats={test.stats} isNewBest={test.isNewBest} />
+          <Results
+            stats={test.stats}
+            isNewBest={test.isNewBest}
+            showRawWpm={!test.settings.stopOnError}
+          />
           <CertificatePanel {...certificate} />
         </>
       ) : (

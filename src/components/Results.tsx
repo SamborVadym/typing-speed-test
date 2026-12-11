@@ -3,9 +3,11 @@ import type { TestStats } from '../utils/stats';
 interface ResultsProps {
   stats: TestStats;
   isNewBest: boolean;
+  /** Raw WPM equals WPM when wrong keys are never accepted, so it is shown only without stop on error. */
+  showRawWpm: boolean;
 }
 
-export const Results = ({ stats, isNewBest }: ResultsProps) => (
+export const Results = ({ stats, isNewBest, showRawWpm }: ResultsProps) => (
   <section aria-label="Results" className="flex flex-col gap-6">
     {isNewBest && <p className="text-lg font-semibold text-emerald-400">New personal best!</p>}
     <div className="flex flex-wrap items-end gap-10">
@@ -23,17 +25,19 @@ export const Results = ({ stats, isNewBest }: ResultsProps) => (
       </div>
     </div>
     <dl className="grid grid-cols-2 gap-4 text-slate-300 sm:grid-cols-4">
-      <div>
-        <dt className="text-xs uppercase text-slate-500">Raw WPM</dt>
-        <dd className="text-xl">{stats.rawWpm}</dd>
-      </div>
+      {showRawWpm && (
+        <div>
+          <dt className="text-xs uppercase text-slate-500">Raw WPM</dt>
+          <dd className="text-xl">{stats.rawWpm}</dd>
+        </div>
+      )}
       <div>
         <dt className="text-xs uppercase text-slate-500">Correct characters</dt>
         <dd className="text-xl text-emerald-400">{stats.correctChars}</dd>
       </div>
       <div>
-        <dt className="text-xs uppercase text-slate-500">Wrong characters</dt>
-        <dd className="text-xl text-rose-400">{stats.incorrectChars}</dd>
+        <dt className="text-xs uppercase text-slate-500">Mistakes</dt>
+        <dd className="text-xl text-rose-400">{stats.mistakes}</dd>
       </div>
       <div>
         <dt className="text-xs uppercase text-slate-500">Time</dt>
