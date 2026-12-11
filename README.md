@@ -11,7 +11,7 @@ Check how fast you type. Built with React 19, TypeScript and Vite.
 - **Results:** WPM, accuracy, correct characters, mistakes (wrong key presses, fixed ones included), time, and a "New personal best!" note. Raw WPM is shown only with Stop on error off, because with it on raw WPM always equals WPM.
 - **Certificate:** after a test, **Get certificate** asks for your first and last name (English letters) and downloads a one-page PDF with your result. The name stays in `sessionStorage` and is never sent anywhere.
 - **History:** your last 10 results and your best one, kept in `sessionStorage` (they last for the current browser tab).
-- **Restart** keeps the same text; **New text** picks another one. Press Tab, then Enter to restart from the keyboard.
+- **Restart** keeps the same text; **New text** picks another one. Press Esc to restart from the keyboard.
 
 WPM counts 5 characters as one word and only counts correct characters. Raw WPM counts everything you typed. Accuracy counts every keystroke, so a mistake you fixed still lowers it.
 
