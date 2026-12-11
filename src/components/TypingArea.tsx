@@ -55,7 +55,7 @@ export const TypingArea = ({
         hasError={hasError}
         errorIndexes={errorIndexes}
       />
-      <p className="mt-2 hidden text-sm text-slate-500 peer-[:not(:focus)]:block">
+      <p className="mt-2 hidden text-center text-sm text-slate-500 peer-[:not(:focus)]:block">
         Click the text to focus and start typing.
       </p>
     </div>
