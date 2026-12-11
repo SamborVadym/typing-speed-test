@@ -1,2 +1,48 @@
-# typing-speed-test
-Typing speed test: WPM and accuracy
+# Typing Speed Test
+
+Check how fast you type. Built with React 19, TypeScript and Vite.
+
+**Live demo:** https://samborvadym.github.io/typing-speed-test/
+
+- **Texts:** Words (common English words), Punctuation & numbers (capitals, commas, end marks and numbers), or Sentences (short everyday sentences). Each run gets a new random text.
+- **Time:** 15, 30 or 60 seconds. The timer starts with your first key and the test ends when time is up or the text is done.
+- **Live feedback:** correct letters turn white, wrong ones red, and the caret shows where you are. Time left, WPM and accuracy update as you type.
+- **Results:** WPM, accuracy, raw WPM, correct and wrong characters, and a "New personal best!" note.
+- **History:** your last 10 results and your best one, kept in `sessionStorage` (they last for the current browser tab).
+- **Restart** keeps the same text; **New text** picks another one. Press Tab, then Enter to restart from the keyboard.
+
+WPM counts 5 characters as one word and only counts correct characters. Raw WPM counts everything you typed. Accuracy counts every keystroke, so a mistake you fixed still lowers it.
+
+## Tech stack
+
+- [Vite 8](https://vite.dev) + [React 19](https://react.dev) + TypeScript (strict)
+- [Tailwind CSS 4](https://tailwindcss.com)
+- [oxlint](https://oxc.rs/docs/guide/usage/linter) (arrow functions only, via `func-style`)
+- [Jest 30](https://jestjs.io) + [@swc/jest](https://swc.rs/docs/usage/jest) + [React Testing Library](https://testing-library.com/docs/react-testing-library/intro), coverage threshold 95%
+- GitHub Actions CI: lint, type check, tests with coverage and build
+- Deployed to GitHub Pages on every push to `main`
+
+## Getting started
+
+Requires Node.js 22 or newer.
+
+```bash
+git clone https://github.com/SamborVadym/typing-speed-test.git
+cd typing-speed-test
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173.
+
+## Scripts
+
+| Command                 | What it does                          |
+| ----------------------- | ------------------------------------- |
+| `npm run dev`           | Start the dev server                  |
+| `npm run build`         | Type check and build to `dist/`       |
+| `npm run preview`       | Preview the production build          |
+| `npm run lint`          | Lint with oxlint                      |
+| `npm run typecheck`     | Type check with `tsc -b`              |
+| `npm test`              | Run tests                             |
+| `npm run test:coverage` | Run tests with the coverage threshold |
