@@ -1,0 +1,25 @@
+import { loadFromStorage, saveToStorage } from '../../src/utils/storage';
+
+const isNumber = (value: unknown): value is number => typeof value === 'number';
+
+describe('storage', () => {
+  it('saves and loads JSON', () => {
+    saveToStorage(sessionStorage, 'key', 5);
+    expect(loadFromStorage(sessionStorage, 'key', isNumber, 0)).toBe(5);
+  });
+
+  it('falls back when missing, invalid or broken', () => {
+    expect(loadFromStorage(sessionStorage, 'missing', isNumber, 1)).toBe(1);
+
+    sessionStorage.setItem('key', '"text"');
+    expect(loadFromStorage(sessionStorage, 'key', isNumber, 2)).toBe(2);
+
+    sessionStorage.setItem('key', '{broken');
+    expect(loadFromStorage(sessionStorage, 'key', isNumber, 3)).toBe(3);
+  });
+
+  it('ignores storage errors when saving', () => {
+    const storage = { setItem: () => { throw new Error('full'); } } as unknown as Storage;
+    expect(() => saveToStorage(storage, 'key', 1)).not.toThrow();
+  });
+});

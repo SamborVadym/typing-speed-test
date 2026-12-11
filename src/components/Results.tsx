@@ -1,0 +1,44 @@
+import type { TestStats } from '../utils/stats';
+
+interface ResultsProps {
+  stats: TestStats;
+  isNewBest: boolean;
+}
+
+export const Results = ({ stats, isNewBest }: ResultsProps) => (
+  <section aria-label="Results" className="flex flex-col gap-6">
+    {isNewBest && <p className="text-lg font-semibold text-emerald-400">New personal best!</p>}
+    <div className="flex flex-wrap items-end gap-10">
+      <div>
+        <p className="text-sm uppercase tracking-wide text-slate-500">WPM</p>
+        <p data-testid="result-wpm" className="text-6xl font-bold text-amber-400">
+          {stats.wpm}
+        </p>
+      </div>
+      <div>
+        <p className="text-sm uppercase tracking-wide text-slate-500">Accuracy</p>
+        <p data-testid="result-accuracy" className="text-6xl font-bold text-amber-400">
+          {stats.accuracy}%
+        </p>
+      </div>
+    </div>
+    <dl className="grid grid-cols-2 gap-4 text-slate-300 sm:grid-cols-4">
+      <div>
+        <dt className="text-xs uppercase text-slate-500">Raw WPM</dt>
+        <dd className="text-xl">{stats.rawWpm}</dd>
+      </div>
+      <div>
+        <dt className="text-xs uppercase text-slate-500">Correct characters</dt>
+        <dd className="text-xl text-emerald-400">{stats.correctChars}</dd>
+      </div>
+      <div>
+        <dt className="text-xs uppercase text-slate-500">Wrong characters</dt>
+        <dd className="text-xl text-rose-400">{stats.incorrectChars}</dd>
+      </div>
+      <div>
+        <dt className="text-xs uppercase text-slate-500">Time</dt>
+        <dd className="text-xl">{Math.round(stats.elapsedMs / 1000)}s</dd>
+      </div>
+    </dl>
+  </section>
+);

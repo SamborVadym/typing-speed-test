@@ -1,0 +1,30 @@
+import { Controls } from './components/Controls';
+import { HistoryList } from './components/HistoryList';
+import { Results } from './components/Results';
+import { SettingsBar } from './components/SettingsBar';
+import { TypingArea } from './components/TypingArea';
+import { useTypingTest } from './hooks/useTypingTest';
+
+export const App = () => {
+  const test = useTypingTest();
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-4xl flex-col gap-8 px-4 py-10 text-slate-200">
+      <header className="flex flex-col items-center gap-4">
+        <h1 className="text-3xl font-bold text-amber-400">Typing Speed Test</h1>
+        <SettingsBar
+          settings={test.settings}
+          onSelectDuration={test.selectDuration}
+          onSelectVariant={test.selectVariant}
+        />
+      </header>
+      {test.status === 'finished' ? (
+        <Results stats={test.stats} isNewBest={test.isNewBest} />
+      ) : (
+        <TypingArea {...test} />
+      )}
+      <Controls onRestart={test.restart} onNewText={test.newText} />
+      <HistoryList history={test.history} best={test.best} />
+    </main>
+  );
+};

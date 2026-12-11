@@ -1,0 +1,78 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { App } from '../src/App';
+
+const input = () => screen.getByLabelText('Type the text here');
+const fullText = () => screen.getByTestId('text-display').textContent ?? '';
+
+describe('App', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('shows the settings, the text and a focused input', () => {
+    render(<App />);
+
+    expect(screen.getByRole('heading', { name: 'Typing Speed Test' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Words' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: '30s' })).toHaveAttribute('aria-pressed', 'true');
+    expect(input()).toHaveFocus();
+    expect(screen.getByText('The timer starts with your first key.')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Your results' })).not.toBeInTheDocument();
+  });
+
+  it('highlights correct and wrong characters and moves the caret', () => {
+    render(<App />);
+    const text = fullText();
+    const wrong = text[1] === 'x' ? 'y' : 'x';
+
+    fireEvent.change(input(), { target: { value: `${text[0]}${wrong}` } });
+
+    const chars = screen.getByTestId('text-display').querySelectorAll('[data-state]');
+    expect(chars[0]).toHaveAttribute('data-state', 'correct');
+    expect(chars[1]).toHaveAttribute('data-state', 'incorrect');
+    expect(chars[2]).toHaveAttribute('data-state', 'pending');
+    expect(chars[2]).toContainElement(screen.getByTestId('caret'));
+    expect(screen.getByLabelText('Live accuracy')).toHaveTextContent('50%');
+  });
+
+  it('shows results and history after the text is done', () => {
+    render(<App />);
+    fireEvent.change(input(), { target: { value: fullText() } });
+
+    const results = screen.getByRole('region', { name: 'Results' });
+    expect(within(results).getByTestId('result-accuracy')).toHaveTextContent('100%');
+    expect(screen.getByRole('region', { name: 'Your results' })).toHaveTextContent('Words, 30s');
+    expect(screen.queryByText('New personal best!')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
+    expect(input()).toHaveFocus();
+    act(() => jest.advanceTimersByTime(1000));
+    fireEvent.change(input(), { target: { value: fullText() } });
+    expect(screen.getAllByRole('row')).toHaveLength(3);
+  });
+
+  it('celebrates a new personal best', () => {
+    render(<App />);
+    fireEvent.change(input(), { target: { value: fullText().slice(0, 10) } });
+    act(() => jest.advanceTimersByTime(31_000));
+    expect(screen.getByRole('region', { name: 'Results' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'New text' }));
+    fireEvent.change(input(), { target: { value: fullText() } });
+    expect(screen.getByText('New personal best!')).toBeInTheDocument();
+  });
+
+  it('switches text variant and time', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sentences' }));
+    fireEvent.click(screen.getByRole('button', { name: '60s' }));
+
+    expect(screen.getByRole('button', { name: 'Sentences' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByLabelText('Time left')).toHaveTextContent('60');
+    expect(fullText()).toMatch(/^[A-Z]/);
+  });
+});
