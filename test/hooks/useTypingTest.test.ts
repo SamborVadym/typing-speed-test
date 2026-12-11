@@ -23,7 +23,7 @@ describe('useTypingTest', () => {
     const { result } = renderHook(() => useTypingTest());
 
     expect(result.current.status).toBe('idle');
-    expect(result.current.settings).toEqual({ duration: 30, variant: 'words' });
+    expect(result.current.settings).toEqual({ duration: 30, variant: 'words', stopOnError: true });
     expect(result.current.remainingSeconds).toBe(30);
     expect(result.current.text.length).toBeGreaterThan(100);
   });
@@ -80,13 +80,42 @@ describe('useTypingTest', () => {
     expect(result.current.status).toBe('idle');
     expect(result.current.remainingSeconds).toBe(15);
 
-    act(() => result.current.selectVariant('sentences'));
-    expect(result.current.settings).toEqual({ duration: 15, variant: 'sentences' });
+    act(() => result.current.selectVariant('paragraphs'));
+    expect(result.current.settings).toEqual({
+      duration: 15,
+      variant: 'paragraphs',
+      stopOnError: true,
+    });
+    expect(result.current.paragraphStarts.length).toBeGreaterThan(0);
     expect(result.current.text).toMatch(/^[A-Z]/);
     expect(JSON.parse(sessionStorage.getItem(SETTINGS_KEY) ?? '{}')).toEqual({
       duration: 15,
-      variant: 'sentences',
+      variant: 'paragraphs',
+      stopOnError: true,
     });
+  });
+
+  it('stops on a wrong letter, or lets you go on when the option is off', () => {
+    const { result } = renderHook(() => useTypingTest());
+    const text = result.current.text;
+    const wrong = text[1] === 'x' ? 'y' : 'x';
+
+    typeText(result, `${text[0]}${wrong}`);
+    expect(result.current.typed).toBe(text[0]);
+    expect(result.current.hasError).toBe(true);
+    expect(result.current.stats.accuracy).toBe(50);
+
+    typeText(result, text.slice(0, 2));
+    expect(result.current.typed).toBe(text.slice(0, 2));
+    expect(result.current.hasError).toBe(false);
+
+    act(() => result.current.toggleStopOnError());
+    expect(result.current.settings.stopOnError).toBe(false);
+    expect(result.current.status).toBe('idle');
+
+    typeText(result, `${text[0]}${wrong}`);
+    expect(result.current.typed).toBe(`${text[0]}${wrong}`);
+    expect(result.current.hasError).toBe(false);
   });
 
   it('blocks cursor keys and paste', () => {

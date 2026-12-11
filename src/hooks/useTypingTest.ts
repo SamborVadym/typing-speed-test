@@ -35,7 +35,10 @@ export const useTypingTest = () => {
   const recordedRef = useRef<TestSession | null>(null);
 
   const durationMs = settings.duration * 1000;
-  const text = useMemo(() => generateText(settings.variant, seed), [settings.variant, seed]);
+  const { text, paragraphStarts } = useMemo(
+    () => generateText(settings.variant, seed),
+    [settings.variant, seed],
+  );
   const isRunning = session.status === 'running';
   const isFinished = session.status === 'finished';
 
@@ -85,9 +88,11 @@ export const useTypingTest = () => {
       const time = Date.now();
       const { value } = event.target;
       setNow(time);
-      setSession((current) => handleInput(current, text, value, time, durationMs));
+      setSession((current) =>
+        handleInput(current, text, value, time, durationMs, settings.stopOnError),
+      );
     },
-    [text, durationMs],
+    [text, durationMs, settings.stopOnError],
   );
 
   const onKeyDown = useCallback((event: KeyboardEvent<HTMLInputElement>) => {
@@ -132,10 +137,18 @@ export const useTypingTest = () => {
     [settings, setSettings],
   );
 
+  const toggleStopOnError = useCallback(() => {
+    setSettings({ ...settings, stopOnError: !settings.stopOnError });
+    setSession(createSession());
+    inputRef.current?.focus();
+  }, [settings, setSettings]);
+
   return {
     settings,
     text,
+    paragraphStarts,
     typed: session.typing.typed,
+    hasError: session.typing.hasError,
     status: session.status,
     stats,
     remainingSeconds: getRemainingSeconds(session, now, durationMs),
@@ -150,6 +163,7 @@ export const useTypingTest = () => {
     newText,
     selectDuration,
     selectVariant,
+    toggleStopOnError,
   };
 };
 

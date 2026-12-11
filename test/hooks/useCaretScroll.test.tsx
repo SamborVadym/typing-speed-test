@@ -1,20 +1,37 @@
 import { render } from '@testing-library/react';
-import { useCaretScroll } from '../../src/hooks/useCaretScroll';
+import { LINE_HEIGHT_PX, useCaretScroll } from '../../src/hooks/useCaretScroll';
 
-const Caret = ({ show }: { show: boolean }) => {
-  const ref = useCaretScroll();
-  return show ? <span ref={ref}>caret</span> : null;
+const Box = ({ show, offsetTop }: { show: boolean; offsetTop: number }) => {
+  const { containerRef, caretRef } = useCaretScroll();
+
+  return (
+    <div ref={containerRef} data-testid="box">
+      {show && (
+        <span
+          ref={(element) => {
+            if (element) {
+              Object.defineProperty(element, 'offsetTop', { value: offsetTop, configurable: true });
+            }
+            caretRef.current = element;
+          }}
+        >
+          caret
+        </span>
+      )}
+    </div>
+  );
 };
 
 describe('useCaretScroll', () => {
-  it('scrolls the caret into view when it exists', () => {
-    const scrollIntoView = jest.fn();
-    Element.prototype.scrollIntoView = scrollIntoView;
+  it('keeps the caret on the second visible line', () => {
+    const { getByTestId, rerender } = render(<Box show={false} offsetTop={0} />);
+    const box = getByTestId('box');
+    expect(box.scrollTop).toBe(0);
 
-    const { rerender } = render(<Caret show={false} />);
-    expect(scrollIntoView).not.toHaveBeenCalled();
+    rerender(<Box show offsetTop={LINE_HEIGHT_PX * 4} />);
+    expect(box.scrollTop).toBe(LINE_HEIGHT_PX * 3);
 
-    rerender(<Caret show />);
-    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+    rerender(<Box show offsetTop={0} />);
+    expect(box.scrollTop).toBe(0);
   });
 });

@@ -4,8 +4,9 @@ Check how fast you type. Built with React 19, TypeScript and Vite.
 
 **Live demo:** https://samborvadym.github.io/typing-speed-test/
 
-- **Texts:** Words (common English words), Punctuation & numbers (capitals, commas, end marks and numbers), or Sentences (short everyday sentences). Each run gets a new random text.
+- **Texts:** Words (common English words), Punctuation & numbers (capitals, commas, end marks and numbers), or Paragraphs (short everyday stories, shown as real paragraphs; a space moves you to the next one). Each run gets a new random text. The text box shows 6 lines and keeps your current line near the top.
 - **Time:** 15, 30 or 60 seconds. The timer starts with your first key and the test ends when time is up or the text is done.
+- **Stop on error** (on by default): a wrong key turns the letter red and the caret waits until you type the right one, like TypeRacer or Monkeytype's "Letter" mode. Turn it off to type on and fix mistakes with Backspace.
 - **Live feedback:** correct letters turn white, wrong ones red, and the caret shows where you are. Time left, WPM and accuracy update as you type.
 - **Results:** WPM, accuracy, raw WPM, correct and wrong characters, and a "New personal best!" note.
 - **History:** your last 10 results and your best one, kept in `sessionStorage` (they last for the current browser tab).

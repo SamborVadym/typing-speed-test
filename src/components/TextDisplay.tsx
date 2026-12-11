@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { useCaretScroll } from '../hooks/useCaretScroll';
 import { charClassName } from '../utils/styles';
 import { splitIntoWords } from '../utils/text';
@@ -6,44 +6,53 @@ import { getCharState } from '../utils/typing';
 
 interface TextDisplayProps {
   text: string;
+  paragraphStarts: readonly number[];
   typed: string;
-  showCaret: boolean;
+  hasError: boolean;
 }
 
-export const TextDisplay = ({ text, typed, showCaret }: TextDisplayProps) => {
+export const TextDisplay = ({ text, paragraphStarts, typed, hasError }: TextDisplayProps) => {
   const words = useMemo(() => splitIntoWords(text), [text]);
-  const caretRef = useCaretScroll();
+  const breaks = useMemo(() => new Set(paragraphStarts), [paragraphStarts]);
+  const { containerRef, caretRef } = useCaretScroll();
 
   return (
-    <p
+    <div
+      ref={containerRef}
       data-testid="text-display"
-      className="h-36 overflow-hidden font-mono text-2xl leading-12 select-none"
+      className="relative h-72 overflow-hidden font-mono text-2xl leading-12 select-none"
     >
       {words.map((word) => (
-        <span key={word.start} className="inline-block whitespace-pre">
-          {[...word.text].map((char, offset) => {
-            const index = word.start + offset;
-            const isCaret = showCaret && index === typed.length;
+        <Fragment key={word.start}>
+          {breaks.has(word.start) && (
+            <span data-testid="paragraph-break" className="block h-4" aria-hidden="true" />
+          )}
+          <span className="inline-block whitespace-pre">
+            {[...word.text].map((char, offset) => {
+              const index = word.start + offset;
+              const isCaret = index === typed.length;
+              const state = getCharState(text, typed, index, hasError);
 
-            return (
-              <span
-                key={index}
-                ref={isCaret ? caretRef : undefined}
-                data-state={getCharState(text, typed, index)}
-                className={`relative ${charClassName(getCharState(text, typed, index))}`}
-              >
-                {isCaret && (
-                  <span
-                    data-testid="caret"
-                    className="absolute top-1 -left-px h-9 w-0.5 animate-pulse bg-amber-400"
-                  />
-                )}
-                {char}
-              </span>
-            );
-          })}
-        </span>
+              return (
+                <span
+                  key={index}
+                  ref={isCaret ? caretRef : undefined}
+                  data-state={state}
+                  className={`relative ${charClassName(state)}`}
+                >
+                  {isCaret && (
+                    <span
+                      data-testid="caret"
+                      className="absolute top-1 -left-px h-9 w-0.5 animate-pulse bg-amber-400"
+                    />
+                  )}
+                  {char}
+                </span>
+              );
+            })}
+          </span>
+        </Fragment>
       ))}
-    </p>
+    </div>
   );
 };

@@ -1,13 +1,13 @@
-import { COMMON_WORDS, SENTENCES } from '../../src/data/words';
+import { COMMON_WORDS, PARAGRAPHS } from '../../src/data/words';
 import { createRandom } from '../../src/utils/random';
 import {
   addPunctuation,
   capitalize,
-  generateSentences,
+  generateParagraphs,
   generateText,
   generateWords,
   isTextVariant,
-  MIN_SENTENCES_LENGTH,
+  MIN_PARAGRAPHS_LENGTH,
   splitIntoWords,
   TEXT_VARIANTS,
   variantLabel,
@@ -21,8 +21,8 @@ const sequence = (values: number[]) => {
 
 describe('text variants', () => {
   it('recognises variants and their labels', () => {
-    expect(TEXT_VARIANTS.map(({ id }) => id)).toEqual(['words', 'punctuation', 'sentences']);
-    expect(isTextVariant('sentences')).toBe(true);
+    expect(TEXT_VARIANTS.map(({ id }) => id)).toEqual(['words', 'punctuation', 'paragraphs']);
+    expect(isTextVariant('paragraphs')).toBe(true);
     expect(isTextVariant('quotes')).toBe(false);
     expect(variantLabel('punctuation')).toBe('Punctuation & numbers');
     expect(variantLabel('other' as never)).toBe('other');
@@ -72,12 +72,17 @@ describe('addPunctuation', () => {
   });
 });
 
-describe('generateSentences', () => {
-  it('repeats shuffled sentences until the text is long enough', () => {
-    const text = generateSentences(MIN_SENTENCES_LENGTH, createRandom(3));
+describe('generateParagraphs', () => {
+  it('repeats shuffled paragraphs and marks where each one starts', () => {
+    const { text, paragraphStarts } = generateParagraphs(MIN_PARAGRAPHS_LENGTH, createRandom(3));
 
-    expect(text.length).toBeGreaterThanOrEqual(MIN_SENTENCES_LENGTH);
-    SENTENCES.forEach((sentence) => expect(text).toContain(sentence));
+    expect(text.length).toBeGreaterThanOrEqual(MIN_PARAGRAPHS_LENGTH);
+    PARAGRAPHS.forEach((paragraph) => expect(text).toContain(paragraph));
+    expect(paragraphStarts.length).toBeGreaterThanOrEqual(PARAGRAPHS.length - 1);
+    paragraphStarts.forEach((start) => {
+      expect(text[start - 1]).toBe(' ');
+      expect(PARAGRAPHS.some((paragraph) => text.startsWith(paragraph, start))).toBe(true);
+    });
   });
 });
 
@@ -85,12 +90,13 @@ describe('generateText', () => {
   it('builds each variant and repeats for the same seed', () => {
     const words = generateText('words', 9);
 
-    expect(words.split(' ')).toHaveLength(WORD_COUNT);
-    expect(words).toBe(words.toLowerCase());
-    expect(generateText('words', 9)).toBe(words);
-    expect(generateText('punctuation', 9)).toMatch(/^[A-Z0-9]/);
-    expect(generateText('punctuation', 9)).toMatch(/[.?!]$/);
-    expect(generateText('sentences', 9).length).toBeGreaterThanOrEqual(MIN_SENTENCES_LENGTH);
+    expect(words.text.split(' ')).toHaveLength(WORD_COUNT);
+    expect(words.text).toBe(words.text.toLowerCase());
+    expect(words.paragraphStarts).toEqual([]);
+    expect(generateText('words', 9)).toEqual(words);
+    expect(generateText('punctuation', 9).text).toMatch(/^[A-Z0-9]/);
+    expect(generateText('punctuation', 9).text).toMatch(/[.?!]$/);
+    expect(generateText('paragraphs', 9).text.length).toBeGreaterThanOrEqual(MIN_PARAGRAPHS_LENGTH);
   });
 });
 

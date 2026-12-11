@@ -5,6 +5,8 @@ import { TextDisplay } from './TextDisplay';
 type TypingAreaProps = Pick<
   TypingTest,
   | 'text'
+  | 'paragraphStarts'
+  | 'hasError'
   | 'typed'
   | 'status'
   | 'stats'
@@ -17,6 +19,8 @@ type TypingAreaProps = Pick<
 
 export const TypingArea = ({
   text,
+  paragraphStarts,
+  hasError,
   typed,
   status,
   stats,
@@ -42,7 +46,7 @@ export const TypingArea = ({
         spellCheck={false}
         className="peer absolute inset-0 h-full w-full cursor-text opacity-0"
       />
-      <TextDisplay text={text} typed={typed} showCaret />
+      <TextDisplay text={text} paragraphStarts={paragraphStarts} typed={typed} hasError={hasError} />
       <p className="mt-2 hidden text-sm text-slate-500 peer-[:not(:focus)]:block">
         Click the text to focus and start typing.
       </p>

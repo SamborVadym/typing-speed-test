@@ -17,13 +17,13 @@ describe('typing', () => {
     const target = 'cat';
     let state = applyInput(initialTypingState, target, 'c');
     state = applyInput(state, target, 'cx');
-    expect(state).toEqual({ typed: 'cx', keystrokes: 2, mistakes: 1 });
+    expect(state).toEqual({ typed: 'cx', keystrokes: 2, mistakes: 1, hasError: false });
 
     state = applyInput(state, target, 'c');
-    expect(state).toEqual({ typed: 'c', keystrokes: 2, mistakes: 1 });
+    expect(state).toEqual({ typed: 'c', keystrokes: 2, mistakes: 1, hasError: false });
 
     state = applyInput(state, target, 'cat');
-    expect(state).toEqual({ typed: 'cat', keystrokes: 4, mistakes: 1 });
+    expect(state).toEqual({ typed: 'cat', keystrokes: 4, mistakes: 1, hasError: false });
   });
 
   it('never goes past the end of the text', () => {
@@ -31,8 +31,27 @@ describe('typing', () => {
   });
 
   it('counts a replaced middle as new keystrokes', () => {
-    const state = applyInput({ typed: 'abc', keystrokes: 3, mistakes: 0 }, 'abc', 'axc');
-    expect(state).toEqual({ typed: 'axc', keystrokes: 5, mistakes: 1 });
+    const state = applyInput({ typed: 'abc', keystrokes: 3, mistakes: 0, hasError: false }, 'abc', 'axc');
+    expect(state).toEqual({ typed: 'axc', keystrokes: 5, mistakes: 1, hasError: false });
+  });
+
+  it('with stop on error, refuses a wrong letter but counts it', () => {
+    const target = 'cat';
+    let state = applyInput(initialTypingState, target, 'c', true);
+    state = applyInput(state, target, 'cx', true);
+    expect(state).toEqual({ typed: 'c', keystrokes: 2, mistakes: 1, hasError: true });
+
+    state = applyInput(state, target, 'ca', true);
+    expect(state).toEqual({ typed: 'ca', keystrokes: 3, mistakes: 1, hasError: false });
+
+    // Several keys at once stop at the first wrong one.
+    state = applyInput(initialTypingState, target, 'cxt', true);
+    expect(state).toEqual({ typed: 'c', keystrokes: 3, mistakes: 1, hasError: true });
+  });
+
+  it('shows the caret letter as wrong after a refused key', () => {
+    expect(getCharState('abc', 'a', 1, true)).toBe('incorrect');
+    expect(getCharState('abc', 'a', 2, true)).toBe('pending');
   });
 
   it('gives each character a state', () => {
