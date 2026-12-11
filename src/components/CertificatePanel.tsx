@@ -14,9 +14,10 @@ export const CertificatePanel = ({
   canSubmit,
   openButtonRef,
   firstInputRef,
+  dialogRef,
   open,
   close,
-  onDialogKeyDown,
+  onDialogCancel,
   onBackdropClick,
   onFirstNameChange,
   onLastNameChange,
@@ -32,20 +33,17 @@ export const CertificatePanel = ({
       Get certificate
     </button>
     {isOpen && (
-      // The backdrop only closes on click; keyboard users close with Esc or Cancel.
-      // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
-      <div
-        data-testid="certificate-backdrop"
+      // The backdrop only closes on click; keyboard users close with Esc (the cancel event) or Cancel.
+      // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
+      <dialog
+        ref={dialogRef}
+        data-testid="certificate-dialog"
+        aria-labelledby="certificate-title"
+        onCancel={onDialogCancel}
         onClick={onBackdropClick}
-        onKeyDown={onDialogKeyDown}
-        className="fixed inset-0 z-10 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
+        className="m-auto w-full max-w-md rounded-xl bg-slate-800 p-0 text-slate-200 shadow-2xl ring-1 ring-slate-700 backdrop:bg-slate-950/70 backdrop:backdrop-blur-sm"
       >
-        <dialog
-          open
-          aria-modal="true"
-          aria-labelledby="certificate-title"
-          className="static m-0 w-full max-w-md rounded-xl bg-slate-800 p-6 text-slate-200 shadow-2xl ring-1 ring-slate-700"
-        >
+        <div className="p-6">
           <form aria-label="Certificate" onSubmit={onSubmit} className="flex flex-col gap-4">
             <h2 id="certificate-title" className="text-xl font-semibold text-amber-400">
               Get your certificate
@@ -100,8 +98,8 @@ export const CertificatePanel = ({
               </button>
             </div>
           </form>
-        </dialog>
-      </div>
+        </div>
+      </dialog>
     )}
   </>
 );

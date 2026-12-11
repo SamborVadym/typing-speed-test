@@ -1,4 +1,4 @@
-import type { ChangeEvent, FormEvent, KeyboardEvent, MouseEvent } from 'react';
+import type { ChangeEvent, FormEvent, MouseEvent, SyntheticEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   buildCertificate,
@@ -27,10 +27,20 @@ export const useCertificate = (result: TestResult | null) => {
   const [status, setStatus] = useState<CertificateStatus>('idle');
   const openButtonRef = useRef<HTMLButtonElement>(null);
   const firstInputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const wasOpenRef = useRef(false);
 
   useEffect(() => {
-    if (isOpen) {
+    const dialog = dialogRef.current;
+
+    if (isOpen && dialog) {
+      // A real modal: traps focus and makes the page behind it inert.
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+
       firstInputRef.current?.focus();
     } else if (wasOpenRef.current) {
       openButtonRef.current?.focus();
@@ -52,19 +62,18 @@ export const useCertificate = (result: TestResult | null) => {
     setStatus('idle');
   }, []);
 
-  const onDialogKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLDivElement>) => {
-      if (event.key === 'Escape') {
-        event.stopPropagation();
-        close();
-      }
+  /** Esc fires "cancel" on a modal dialog; close it through state instead. */
+  const onDialogCancel = useCallback(
+    (event: SyntheticEvent<HTMLDialogElement>) => {
+      event.preventDefault();
+      close();
     },
     [close],
   );
 
-  /** A click on the dimmed backdrop (not inside the dialog) closes it. */
+  /** A click on the dimmed backdrop lands on the dialog element itself, not on its content. */
   const onBackdropClick = useCallback(
-    (event: MouseEvent<HTMLDivElement>) => {
+    (event: MouseEvent<HTMLDialogElement>) => {
       if (event.target === event.currentTarget) {
         close();
       }
@@ -113,9 +122,10 @@ export const useCertificate = (result: TestResult | null) => {
     canSubmit,
     openButtonRef,
     firstInputRef,
+    dialogRef,
     open,
     close,
-    onDialogKeyDown,
+    onDialogCancel,
     onBackdropClick,
     onFirstNameChange,
     onLastNameChange,

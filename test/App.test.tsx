@@ -131,21 +131,37 @@ describe('App', () => {
 
     fireEvent.click(openButton);
     const dialog = screen.getByRole('dialog', { name: 'Get your certificate' });
-    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog).toHaveAttribute('open');
     expect(within(dialog).getByLabelText('First name')).toHaveFocus();
 
     fireEvent.click(within(dialog).getByLabelText('Last name'));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
-    fireEvent.keyDown(within(dialog).getByLabelText('First name'), { key: 'a' });
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    fireEvent.keyDown(within(dialog).getByLabelText('First name'), { key: 'Escape' });
+    fireEvent(dialog, new Event('cancel', { cancelable: true }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(openButton).toHaveFocus();
 
     fireEvent.click(openButton);
-    fireEvent.click(screen.getByTestId('certificate-backdrop'));
+    fireEvent.click(screen.getByTestId('certificate-dialog'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('uses the browser modal dialog when it is available', () => {
+    const showModal = jest.fn(function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    });
+    Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+      value: showModal,
+      configurable: true,
+    });
+
+    render(<App />);
+    fireEvent.change(input(), { target: { value: fullText() } });
+    fireEvent.click(screen.getByRole('button', { name: 'Get certificate' }));
+
+    expect(showModal).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('dialog')).toHaveAttribute('open');
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
   });
 
   it('switches text variant and time', () => {
