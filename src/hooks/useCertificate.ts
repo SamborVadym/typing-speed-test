@@ -7,7 +7,7 @@ import {
   isValidName,
   type CertificateNames,
 } from '../utils/certificate';
-import { downloadCertificatePdf } from '../utils/certificatePdf';
+import { downloadCertificatePdf, PdfLoadError } from '../utils/certificatePdf';
 import type { TestResult } from '../utils/history';
 import { useSessionState } from './useSessionState';
 
@@ -15,7 +15,8 @@ export const NAMES_KEY = 'typing-speed-test:certificate-names';
 
 const EMPTY_NAMES: CertificateNames = { firstName: '', lastName: '' };
 
-export type CertificateStatus = 'idle' | 'generating' | 'error';
+/** "load-error": the PDF library could not be loaded, so reloading the page helps. */
+export type CertificateStatus = 'idle' | 'generating' | 'error' | 'load-error';
 
 /**
  * The "Get certificate" modal: names are kept in sessionStorage so the next one is quicker.
@@ -105,8 +106,11 @@ export const useCertificate = (result: TestResult | null) => {
         await downloadCertificatePdf(buildCertificate(names, result));
         setStatus('idle');
         setIsOpen(false);
-      } catch {
-        setStatus('error');
+      } catch (error) {
+        // The user only sees a short message, so the real cause goes to the console.
+        // oxlint-disable-next-line no-console
+        console.error('Certificate PDF failed:', error);
+        setStatus(error instanceof PdfLoadError ? 'load-error' : 'error');
       }
     },
     [canSubmit, names, result],

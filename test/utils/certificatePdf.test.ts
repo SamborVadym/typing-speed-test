@@ -64,4 +64,21 @@ describe('certificate PDF', () => {
     await expect(downloadCertificatePdf(data)).rejects.toThrow('Canvas is not supported');
     jest.restoreAllMocks();
   });
+
+  it('reports a library that cannot be loaded as a PdfLoadError', async () => {
+    jest.resetModules();
+    jest.doMock('jspdf', () => {
+      throw new Error('chunk 404');
+    });
+    const { createFakeContext: fakeContext } = await import('../test-utils/canvas');
+    const { ctx } = fakeContext();
+    jest
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(ctx as unknown as ReturnType<HTMLCanvasElement['getContext']>);
+    const fresh = await import('../../src/utils/certificatePdf');
+
+    await expect(fresh.downloadCertificatePdf(data)).rejects.toBeInstanceOf(fresh.PdfLoadError);
+    jest.dontMock('jspdf');
+    jest.restoreAllMocks();
+  });
 });

@@ -11,6 +11,18 @@ const PAGE_WIDTH_MM = 297;
 const PAGE_HEIGHT_MM = 210;
 const JPEG_QUALITY = 0.92;
 
+/** The PDF library could not be loaded, for example from an outdated open tab or a lost connection. */
+export class PdfLoadError extends Error {}
+
+/** Loaded only when someone asks for a certificate, so the app itself stays small. */
+const loadJsPdf = async () => {
+  try {
+    return (await import('jspdf')).jsPDF;
+  } catch (cause) {
+    throw new PdfLoadError('Could not load the PDF library', { cause });
+  }
+};
+
 /** Saves a blob as a file through a temporary link. */
 export const downloadBlob = (blob: Blob, fileName: string): void => {
   const url = URL.createObjectURL(blob);
@@ -38,8 +50,7 @@ export const downloadCertificatePdf = async (data: CertificateData): Promise<voi
 
   drawCertificate(ctx, data);
 
-  // Loaded only when someone asks for a certificate, so the app itself stays small.
-  const { jsPDF } = await import('jspdf');
+  const jsPDF = await loadJsPdf();
   const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   // JPEG keeps the file around 200 KB; PNG would be several MB.
   const image = canvas.toDataURL('image/jpeg', JPEG_QUALITY);

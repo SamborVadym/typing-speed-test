@@ -81,6 +81,11 @@ export const CertificatePanel = ({
                 The PDF could not be created. Please try again.
               </p>
             )}
+            {status === 'load-error' && (
+              <p role="alert" className="text-sm text-rose-400">
+                The PDF tool could not be loaded. Reload the page (Cmd+R or Ctrl+R) and try again.
+              </p>
+            )}
             <div className="flex justify-end gap-3">
               <button
                 type="button"

@@ -1,17 +1,27 @@
 import type { ChangeEvent, FormEvent } from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { NAMES_KEY, useCertificate } from '../../src/hooks/useCertificate';
-import { downloadCertificatePdf } from '../../src/utils/certificatePdf';
+import { downloadCertificatePdf, PdfLoadError as LoadError } from '../../src/utils/certificatePdf';
 import { makeResult } from '../test-utils/fixtures';
 
-jest.mock('../../src/utils/certificatePdf', () => ({ downloadCertificatePdf: jest.fn() }));
+jest.mock('../../src/utils/certificatePdf', () => ({
+  downloadCertificatePdf: jest.fn(),
+  PdfLoadError: class PdfLoadError extends Error {},
+}));
 
 const download = jest.mocked(downloadCertificatePdf);
 const change = (value: string) => ({ target: { value } }) as ChangeEvent<HTMLInputElement>;
 const submitEvent = () => ({ preventDefault: jest.fn() }) as unknown as FormEvent<HTMLFormElement>;
 
+let consoleError: jest.SpyInstance;
+
 describe('useCertificate', () => {
-  beforeEach(() => download.mockReset());
+  beforeEach(() => {
+    download.mockReset();
+    consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => jest.restoreAllMocks());
 
   it('opens, fills and remembers names', () => {
     const { result } = renderHook(() => useCertificate(makeResult()));
@@ -66,8 +76,22 @@ describe('useCertificate', () => {
     expect(result.current.status).toBe('error');
     expect(result.current.isOpen).toBe(true);
 
+    expect(consoleError).toHaveBeenCalledWith('Certificate PDF failed:', expect.any(Error));
+
     act(() => result.current.close());
     expect(result.current.status).toBe('idle');
+  });
+
+  it('tells a library that cannot be loaded apart from other errors', async () => {
+    sessionStorage.setItem(NAMES_KEY, JSON.stringify({ firstName: 'A', lastName: 'B' }));
+    download.mockRejectedValue(new LoadError('chunk 404'));
+    const { result } = renderHook(() => useCertificate(makeResult()));
+    act(() => result.current.open());
+
+    await act(() => result.current.onSubmit(submitEvent()));
+
+    expect(result.current.status).toBe('load-error');
+    expect(result.current.isOpen).toBe(true);
   });
 
   it('does nothing without a result or names', async () => {
