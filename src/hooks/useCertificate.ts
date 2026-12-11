@@ -104,6 +104,7 @@ export const useCertificate = (result: TestResult | null) => {
       try {
         await downloadCertificatePdf(buildCertificate(names, result));
         setStatus('idle');
+        setIsOpen(false);
       } catch {
         setStatus('error');
       }

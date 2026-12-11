@@ -44,6 +44,7 @@ describe('useCertificate', () => {
     download.mockResolvedValue();
     const { result } = renderHook(() => useCertificate(makeResult({ wpm: 70 })));
     const event = submitEvent();
+    act(() => result.current.open());
 
     await act(() => result.current.onSubmit(event));
 
@@ -52,15 +53,18 @@ describe('useCertificate', () => {
       expect.objectContaining({ fullName: 'Vadym Sambor', wpm: 70 }),
     );
     expect(result.current.status).toBe('idle');
+    expect(result.current.isOpen).toBe(false);
   });
 
   it('shows an error when the PDF fails, and clears it on close', async () => {
     sessionStorage.setItem(NAMES_KEY, JSON.stringify({ firstName: 'A', lastName: 'B' }));
     download.mockRejectedValue(new Error('no canvas'));
     const { result } = renderHook(() => useCertificate(makeResult()));
+    act(() => result.current.open());
 
     await act(() => result.current.onSubmit(submitEvent()));
     expect(result.current.status).toBe('error');
+    expect(result.current.isOpen).toBe(true);
 
     act(() => result.current.close());
     expect(result.current.status).toBe('idle');

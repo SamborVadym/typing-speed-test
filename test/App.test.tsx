@@ -112,14 +112,19 @@ describe('App', () => {
     expect(downloadCertificatePdf).toHaveBeenCalledWith(
       expect.objectContaining({ fullName: 'Vadym Sambor', accuracy: 100 }),
     );
+    // The modal closes once the PDF is downloaded.
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Get certificate' })).toHaveFocus();
 
+    fireEvent.click(screen.getByRole('button', { name: 'Get certificate' }));
+    const reopened = screen.getByRole('form', { name: 'Certificate' });
     jest.mocked(downloadCertificatePdf).mockRejectedValueOnce(new Error('fail'));
     await act(async () => {
-      fireEvent.click(download);
+      fireEvent.click(within(reopened).getByRole('button', { name: 'Download PDF' }));
     });
     expect(screen.getByRole('alert')).toHaveTextContent('could not be created');
 
-    fireEvent.click(within(form).getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(within(reopened).getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Get certificate' })).toHaveFocus();
   });
