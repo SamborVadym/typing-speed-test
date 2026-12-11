@@ -1,5 +1,6 @@
 import type { ChangeEvent, ClipboardEvent, KeyboardEvent } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { buildKeyHeat } from '../utils/keyboard';
 import { buildPracticeText, missedKeys, missedWords } from '../utils/mistakes';
 import { newSeed } from '../utils/random';
 import {
@@ -50,7 +51,11 @@ export const useTypingTest = () => {
   const isFinished = session.status === 'finished';
   const { errorIndexes } = session.typing;
   const missed = useMemo(
-    () => ({ words: missedWords(text, errorIndexes), keys: missedKeys(text, errorIndexes) }),
+    () => ({
+      words: missedWords(text, errorIndexes),
+      keys: missedKeys(text, errorIndexes),
+      keyHeat: buildKeyHeat(text, errorIndexes),
+    }),
     [text, errorIndexes],
   );
 
@@ -176,6 +181,7 @@ export const useTypingTest = () => {
     errorIndexes,
     missedWords: missed.words,
     missedKeys: missed.keys,
+    keyHeat: missed.keyHeat,
     status: session.status,
     stats,
     remainingSeconds: getRemainingSeconds(session, now, durationMs),

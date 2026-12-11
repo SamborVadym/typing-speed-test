@@ -1,14 +1,22 @@
+import type { KeyHeat } from '../utils/keyboard';
 import type { MissedKey, MissedWord } from '../utils/mistakes';
+import { KeyboardHeatmap } from './KeyboardHeatmap';
 
 interface MistakesBreakdownProps {
   missedWords: readonly MissedWord[];
   missedKeys: readonly MissedKey[];
+  keyHeat: readonly (readonly KeyHeat[])[];
   onPractice: () => void;
 }
 
 const chipClassName = 'rounded-md bg-slate-800 px-2 py-1 font-mono text-sm';
 
-export const MistakesBreakdown = ({ missedWords, missedKeys, onPractice }: MistakesBreakdownProps) => (
+export const MistakesBreakdown = ({
+  missedWords,
+  missedKeys,
+  keyHeat,
+  onPractice,
+}: MistakesBreakdownProps) => (
   <section aria-label="Your mistakes" className="flex flex-col gap-4 rounded-lg bg-slate-800/50 p-4">
     {missedWords.length === 0 ? (
       <p className="text-emerald-400">No mistakes this time. Clean run!</p>
@@ -36,6 +44,7 @@ export const MistakesBreakdown = ({ missedWords, missedKeys, onPractice }: Mista
             ))}
           </ul>
         </div>
+        <KeyboardHeatmap rows={keyHeat} />
         <button
           type="button"
           onClick={onPractice}
