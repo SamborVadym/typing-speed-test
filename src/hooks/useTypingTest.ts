@@ -180,6 +180,14 @@ export const useTypingTest = () => {
     [start],
   );
 
+  /**
+   * The text sits on top of the hidden input, so a click or tap on it never reaches the input.
+   * This puts the focus back, which also brings the on-screen keyboard back on a phone.
+   */
+  const focusInput = useCallback(() => {
+    inputRef.current?.focus();
+  }, []);
+
   const onPaste = useCallback((event: ClipboardEvent<HTMLInputElement>) => {
     event.preventDefault();
   }, []);
@@ -262,6 +270,7 @@ export const useTypingTest = () => {
     onChange,
     onKeyDown,
     onPaste,
+    focusInput,
     restart,
     newText,
     selectDuration,
