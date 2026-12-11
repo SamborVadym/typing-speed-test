@@ -1,5 +1,8 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { App } from '../src/App';
+import { downloadCertificatePdf } from '../src/utils/certificatePdf';
+
+jest.mock('../src/utils/certificatePdf', () => ({ downloadCertificatePdf: jest.fn() }));
 
 const input = () => screen.getByLabelText('Type the text here');
 const fullText = () => screen.getByTestId('text-display').textContent ?? '';
@@ -85,6 +88,39 @@ describe('App', () => {
     const fixed = screen.getByTestId('text-display').querySelectorAll('[data-state]');
     expect(fixed[0]).toHaveAttribute('data-state', 'correct');
     expect(fixed[1]).toHaveAttribute('data-state', 'corrected');
+  });
+
+  it('offers a certificate after the test', async () => {
+    render(<App />);
+    fireEvent.change(input(), { target: { value: fullText() } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Get certificate' }));
+    const form = screen.getByRole('form', { name: 'Certificate' });
+    const download = within(form).getByRole('button', { name: 'Download PDF' });
+    expect(download).toBeDisabled();
+
+    fireEvent.change(within(form).getByLabelText('First name'), { target: { value: 'Вадим' } });
+    expect(within(form).getByText(/Please use English letters/)).toBeInTheDocument();
+
+    fireEvent.change(within(form).getByLabelText('First name'), { target: { value: 'Vadym' } });
+    fireEvent.change(within(form).getByLabelText('Last name'), { target: { value: 'Sambor' } });
+    expect(download).toBeEnabled();
+
+    await act(async () => {
+      fireEvent.click(download);
+    });
+    expect(downloadCertificatePdf).toHaveBeenCalledWith(
+      expect.objectContaining({ fullName: 'Vadym Sambor', accuracy: 100 }),
+    );
+
+    jest.mocked(downloadCertificatePdf).mockRejectedValueOnce(new Error('fail'));
+    await act(async () => {
+      fireEvent.click(download);
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent('could not be created');
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('button', { name: 'Get certificate' })).toBeInTheDocument();
   });
 
   it('switches text variant and time', () => {
