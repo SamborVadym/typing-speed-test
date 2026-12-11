@@ -120,7 +120,32 @@ describe('App', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('could not be created');
 
     fireEvent.click(within(form).getByRole('button', { name: 'Cancel' }));
-    expect(screen.getByRole('button', { name: 'Get certificate' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Get certificate' })).toHaveFocus();
+  });
+
+  it('opens the certificate form in a modal that Esc and the backdrop close', () => {
+    render(<App />);
+    fireEvent.change(input(), { target: { value: fullText() } });
+    const openButton = screen.getByRole('button', { name: 'Get certificate' });
+
+    fireEvent.click(openButton);
+    const dialog = screen.getByRole('dialog', { name: 'Get your certificate' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(within(dialog).getByLabelText('First name')).toHaveFocus();
+
+    fireEvent.click(within(dialog).getByLabelText('Last name'));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    fireEvent.keyDown(within(dialog).getByLabelText('First name'), { key: 'a' });
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    fireEvent.keyDown(within(dialog).getByLabelText('First name'), { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(openButton).toHaveFocus();
+
+    fireEvent.click(openButton);
+    fireEvent.click(screen.getByTestId('certificate-backdrop'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('switches text variant and time', () => {
