@@ -156,6 +156,7 @@ export const useTypingTest = () => {
     history,
     best,
     isNewBest,
+    lastResult: isFinished ? (history[0] ?? null) : null,
     inputRef,
     onChange,
     onKeyDown,

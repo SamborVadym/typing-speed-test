@@ -1,12 +1,15 @@
+import { CertificatePanel } from './components/CertificatePanel';
 import { Controls } from './components/Controls';
 import { HistoryList } from './components/HistoryList';
 import { Results } from './components/Results';
 import { SettingsBar } from './components/SettingsBar';
 import { TypingArea } from './components/TypingArea';
+import { useCertificate } from './hooks/useCertificate';
 import { useTypingTest } from './hooks/useTypingTest';
 
 export const App = () => {
   const test = useTypingTest();
+  const certificate = useCertificate(test.lastResult);
 
   return (
     <main className="mx-auto flex min-h-screen max-w-4xl flex-col gap-8 px-4 py-10 text-slate-200">
@@ -20,7 +23,10 @@ export const App = () => {
         />
       </header>
       {test.status === 'finished' ? (
-        <Results stats={test.stats} isNewBest={test.isNewBest} />
+        <>
+          <Results stats={test.stats} isNewBest={test.isNewBest} />
+          <CertificatePanel {...certificate} />
+        </>
       ) : (
         <TypingArea {...test} />
       )}

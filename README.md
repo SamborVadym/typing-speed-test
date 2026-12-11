@@ -9,6 +9,7 @@ Check how fast you type. Built with React 19, TypeScript and Vite.
 - **Stop on error** (on by default): a wrong key turns the letter red and the caret waits until you type the right one, like TypeRacer or Monkeytype's "Letter" mode. Turn it off to type on and fix mistakes with Backspace.
 - **Live feedback:** correct letters turn white, wrong ones red, and letters you got wrong and then fixed turn green, so you can see where you made mistakes. The caret shows where you are. Time left, WPM and accuracy update as you type.
 - **Results:** WPM, accuracy, raw WPM, correct and wrong characters, and a "New personal best!" note.
+- **Certificate:** after a test, **Get certificate** asks for your first and last name (English letters) and downloads a one-page PDF with your result. The name stays in `sessionStorage` and is never sent anywhere.
 - **History:** your last 10 results and your best one, kept in `sessionStorage` (they last for the current browser tab).
 - **Restart** keeps the same text; **New text** picks another one. Press Tab, then Enter to restart from the keyboard.
 
