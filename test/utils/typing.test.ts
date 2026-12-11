@@ -45,9 +45,16 @@ describe('typing', () => {
     state = applyInput(state, target, 'ca', true);
     expect(state).toEqual({ typed: 'ca', keystrokes: 3, mistakes: 1, hasError: false, errorIndexes: [1] });
 
-    // Several keys at once stop at the first wrong one.
-    state = applyInput(initialTypingState, target, 'cxt', true);
-    expect(state).toEqual({ typed: 'c', keystrokes: 3, mistakes: 1, hasError: true, errorIndexes: [1] });
+    // A fast burst keeps the right keys after a wrong one.
+    state = applyInput(initialTypingState, target, 'cxa', true);
+    expect(state).toEqual({ typed: 'ca', keystrokes: 3, mistakes: 1, hasError: false, errorIndexes: [1] });
+
+    state = applyInput(initialTypingState, target, 'cxy', true);
+    expect(state).toEqual({ typed: 'c', keystrokes: 3, mistakes: 2, hasError: true, errorIndexes: [1] });
+
+    // Keys past the end of the text are ignored.
+    state = applyInput(initialTypingState, target, 'catx', true);
+    expect(state).toEqual({ typed: 'cat', keystrokes: 4, mistakes: 0, hasError: false, errorIndexes: [] });
   });
 
   it('shows the caret letter as wrong after a refused key', () => {
