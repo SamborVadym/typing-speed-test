@@ -39,8 +39,47 @@ export const commonPrefixLength = (first: string, second: string): number => {
 };
 
 /**
+ * With "stop on error": the new characters are keys pressed in order. A wrong key is counted
+ * and skipped, so the caret waits; a right key moves on. Fast bursts such as "Txh" for "The"
+ * keep the right keys typed after a wrong one.
+ */
+const applyKeysStoppingOnError = (
+  state: TypingState,
+  target: string,
+  nextValue: string,
+  keptLength: number,
+): TypingState => {
+  const keys = nextValue.slice(keptLength);
+  const wrongIndexes: number[] = [];
+  let position = keptLength;
+  let hasError = false;
+
+  for (const key of keys) {
+    if (position >= target.length) {
+      break;
+    }
+
+    if (key === target[position]) {
+      position += 1;
+      hasError = false;
+    } else {
+      wrongIndexes.push(position);
+      hasError = true;
+    }
+  }
+
+  return {
+    typed: target.slice(0, position),
+    keystrokes: state.keystrokes + keys.length,
+    mistakes: state.mistakes + wrongIndexes.length,
+    hasError,
+    errorIndexes: addIndexes(state.errorIndexes, wrongIndexes),
+  };
+};
+
+/**
  * Applies a new value of the input: counts the added characters and the ones that are wrong.
- * With stopOnError, a wrong character is not accepted: the text stops before it and hasError is set.
+ * With stopOnError, wrong characters are not accepted and hasError is set.
  */
 export const applyInput = (
   state: TypingState,
@@ -48,27 +87,26 @@ export const applyInput = (
   nextValue: string,
   stopOnError = false,
 ): TypingState => {
-  const value = nextValue.slice(0, target.length);
-  const keptLength = commonPrefixLength(state.typed, value);
+  const keptLength = commonPrefixLength(state.typed, nextValue);
+
+  if (stopOnError) {
+    return applyKeysStoppingOnError(state, target, nextValue, keptLength);
+  }
+
+  const typed = nextValue.slice(0, target.length);
   const wrongIndexes: number[] = [];
-  let acceptedLength = value.length;
 
-  for (let index = keptLength; index < value.length; index += 1) {
-    if (value[index] !== target[index]) {
+  for (let index = keptLength; index < typed.length; index += 1) {
+    if (typed[index] !== target[index]) {
       wrongIndexes.push(index);
-
-      if (stopOnError) {
-        acceptedLength = index;
-        break;
-      }
     }
   }
 
   return {
-    typed: value.slice(0, acceptedLength),
-    keystrokes: state.keystrokes + value.length - keptLength,
+    typed,
+    keystrokes: state.keystrokes + Math.max(0, typed.length - keptLength),
     mistakes: state.mistakes + wrongIndexes.length,
-    hasError: acceptedLength < value.length,
+    hasError: false,
     errorIndexes: addIndexes(state.errorIndexes, wrongIndexes),
   };
 };
