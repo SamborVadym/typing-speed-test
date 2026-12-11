@@ -1,5 +1,5 @@
-import type { ChangeEvent, FormEvent } from 'react';
-import { useCallback, useState } from 'react';
+import type { ChangeEvent, FormEvent, MouseEvent, SyntheticEvent } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   buildCertificate,
   hasInvalidNameCharacters,
@@ -17,11 +17,37 @@ const EMPTY_NAMES: CertificateNames = { firstName: '', lastName: '' };
 
 export type CertificateStatus = 'idle' | 'generating' | 'error';
 
-/** The "Get certificate" form: names are kept in sessionStorage so the next one is quicker. */
+/**
+ * The "Get certificate" modal: names are kept in sessionStorage so the next one is quicker.
+ * Focus moves to the first field on open and back to the button on close.
+ */
 export const useCertificate = (result: TestResult | null) => {
   const [names, setNames] = useSessionState(NAMES_KEY, isCertificateNames, EMPTY_NAMES);
   const [isOpen, setIsOpen] = useState(false);
   const [status, setStatus] = useState<CertificateStatus>('idle');
+  const openButtonRef = useRef<HTMLButtonElement>(null);
+  const firstInputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+
+    if (isOpen && dialog) {
+      // A real modal: traps focus and makes the page behind it inert.
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+
+      firstInputRef.current?.focus();
+    } else if (wasOpenRef.current) {
+      openButtonRef.current?.focus();
+    }
+
+    wasOpenRef.current = isOpen;
+  }, [isOpen]);
 
   const canSubmit =
     result !== null &&
@@ -35,6 +61,25 @@ export const useCertificate = (result: TestResult | null) => {
     setIsOpen(false);
     setStatus('idle');
   }, []);
+
+  /** Esc fires "cancel" on a modal dialog; close it through state instead. */
+  const onDialogCancel = useCallback(
+    (event: SyntheticEvent<HTMLDialogElement>) => {
+      event.preventDefault();
+      close();
+    },
+    [close],
+  );
+
+  /** A click on the dimmed backdrop lands on the dialog element itself, not on its content. */
+  const onBackdropClick = useCallback(
+    (event: MouseEvent<HTMLDialogElement>) => {
+      if (event.target === event.currentTarget) {
+        close();
+      }
+    },
+    [close],
+  );
 
   const onFirstNameChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => setNames({ ...names, firstName: event.target.value }),
@@ -59,6 +104,7 @@ export const useCertificate = (result: TestResult | null) => {
       try {
         await downloadCertificatePdf(buildCertificate(names, result));
         setStatus('idle');
+        setIsOpen(false);
       } catch {
         setStatus('error');
       }
@@ -75,8 +121,13 @@ export const useCertificate = (result: TestResult | null) => {
     names,
     status,
     canSubmit,
+    openButtonRef,
+    firstInputRef,
+    dialogRef,
     open,
     close,
+    onDialogCancel,
+    onBackdropClick,
     onFirstNameChange,
     onLastNameChange,
     onSubmit,
