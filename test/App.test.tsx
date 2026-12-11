@@ -2,7 +2,10 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { App } from '../src/App';
 import { downloadCertificatePdf } from '../src/utils/certificatePdf';
 
-jest.mock('../src/utils/certificatePdf', () => ({ downloadCertificatePdf: jest.fn() }));
+jest.mock('../src/utils/certificatePdf', () => ({
+  downloadCertificatePdf: jest.fn(),
+  PdfLoadError: class PdfLoadError extends Error {},
+}));
 
 const input = () => screen.getByLabelText('Type the text here');
 const fullText = () => screen.getByTestId('text-display').textContent ?? '';
@@ -177,6 +180,7 @@ describe('App', () => {
   });
 
   it('offers a certificate after the test', async () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
     render(<App />);
     fireEvent.change(input(), { target: { value: fullText() } });
 
@@ -209,6 +213,15 @@ describe('App', () => {
       fireEvent.click(within(reopened).getByRole('button', { name: 'Download PDF' }));
     });
     expect(screen.getByRole('alert')).toHaveTextContent('could not be created');
+    expect(consoleError).toHaveBeenCalledWith('Certificate PDF failed:', expect.any(Error));
+
+    // A library that cannot be loaded gets its own message: reloading the page helps.
+    const { PdfLoadError } = jest.requireMock('../src/utils/certificatePdf');
+    jest.mocked(downloadCertificatePdf).mockRejectedValueOnce(new PdfLoadError('chunk'));
+    await act(async () => {
+      fireEvent.click(within(reopened).getByRole('button', { name: 'Download PDF' }));
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent('Reload the page');
 
     fireEvent.click(within(reopened).getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
