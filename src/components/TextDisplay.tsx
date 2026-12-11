@@ -33,7 +33,7 @@ export const TextDisplay = ({
       {words.map((word) => (
         <Fragment key={word.start}>
           {breaks.has(word.start) && (
-            <span data-testid="paragraph-break" className="block h-4" aria-hidden="true" />
+            <span data-testid="paragraph-break" className="block h-12" aria-hidden="true" />
           )}
           <span className="inline-block whitespace-pre">
             {[...word.text].map((char, offset) => {

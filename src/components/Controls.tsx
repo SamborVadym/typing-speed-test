@@ -4,7 +4,7 @@ interface ControlsProps {
 }
 
 export const Controls = ({ onRestart, onNewText }: ControlsProps) => (
-  <div className="flex flex-wrap gap-3">
+  <div className="flex flex-wrap items-center justify-center gap-3">
     <button
       type="button"
       onClick={onRestart}

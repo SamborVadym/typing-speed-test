@@ -60,7 +60,7 @@ export const TypingArea = ({
       </p>
     </div>
     {status === 'idle' && (
-      <p className="text-sm text-slate-500">The timer starts with your first key.</p>
+      <p className="text-center text-sm text-slate-500">The timer starts with your first key.</p>
     )}
   </section>
 );
