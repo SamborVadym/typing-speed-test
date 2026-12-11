@@ -1,6 +1,6 @@
 import { TEXT_SIZES, type Appearance, type TextSize } from '../utils/appearance';
-import { optionClassName } from '../utils/styles';
 import { OptionGroup } from './OptionGroup';
+import { ThemeSwitch } from './ThemeSwitch';
 
 interface AppearanceBarProps {
   appearance: Appearance;
@@ -16,13 +16,6 @@ export const AppearanceBar = ({ appearance, onToggleTheme, onSelectTextSize }: A
       selected={appearance.textSize}
       onSelect={onSelectTextSize}
     />
-    <button
-      type="button"
-      aria-pressed={appearance.theme === 'light'}
-      className={optionClassName(appearance.theme === 'light')}
-      onClick={onToggleTheme}
-    >
-      Light theme
-    </button>
+    <ThemeSwitch theme={appearance.theme} onToggle={onToggleTheme} />
   </div>
 );

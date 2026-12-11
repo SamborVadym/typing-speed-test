@@ -148,10 +148,15 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Large' }));
     expect(screen.getByTestId('text-display')).toHaveClass('text-3xl');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Light theme' }));
+    const themeSwitch = screen.getByRole('switch', { name: 'Light mode' });
+    expect(themeSwitch).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(themeSwitch);
     expect(document.documentElement).toHaveClass('light');
-    fireEvent.click(screen.getByRole('button', { name: 'Light theme' }));
+    expect(themeSwitch).toHaveAttribute('aria-checked', 'true');
+    expect(themeSwitch).toHaveAttribute('title', 'Switch to dark mode');
+    fireEvent.click(themeSwitch);
     expect(document.documentElement).not.toHaveClass('light');
+    expect(themeSwitch).toHaveAttribute('title', 'Switch to light mode');
   });
 
   it('shows your mistakes and lets you practise those words', () => {
