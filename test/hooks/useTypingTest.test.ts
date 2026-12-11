@@ -23,8 +23,8 @@ describe('useTypingTest', () => {
     const { result } = renderHook(() => useTypingTest());
 
     expect(result.current.status).toBe('idle');
-    expect(result.current.settings).toEqual({ duration: 30, variant: 'paragraphs', stopOnError: true });
-    expect(result.current.remainingSeconds).toBe(30);
+    expect(result.current.settings).toEqual({ duration: 60, variant: 'paragraphs', stopOnError: true });
+    expect(result.current.remainingSeconds).toBe(60);
     expect(result.current.text.length).toBeGreaterThan(100);
   });
 
@@ -36,13 +36,13 @@ describe('useTypingTest', () => {
     expect(result.current.status).toBe('running');
 
     act(() => jest.advanceTimersByTime(10_000));
-    expect(result.current.remainingSeconds).toBe(20);
+    expect(result.current.remainingSeconds).toBe(50);
     expect(result.current.stats.wpm).toBe(6);
 
-    act(() => jest.advanceTimersByTime(20_000 + TICK_MS));
+    act(() => jest.advanceTimersByTime(50_000 + TICK_MS));
     expect(result.current.status).toBe('finished');
     expect(result.current.history).toHaveLength(1);
-    expect(result.current.history[0]).toMatchObject({ wpm: 2, accuracy: 100, duration: 30 });
+    expect(result.current.history[0]).toMatchObject({ wpm: 1, accuracy: 100, duration: 60 });
   });
 
   it('finishes early when the whole text is typed and records once', () => {

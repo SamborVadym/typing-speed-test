@@ -5,7 +5,7 @@ interface LiveStatsProps {
 }
 
 export const LiveStats = ({ remainingSeconds, wpm, accuracy }: LiveStatsProps) => (
-  <dl className="flex gap-8 text-2xl font-semibold text-amber-400">
+  <dl className="flex justify-center gap-10 text-center text-2xl font-semibold text-amber-400">
     <div>
       <dt className="text-xs font-normal uppercase tracking-wide text-slate-500">Time</dt>
       <dd aria-label="Time left">{remainingSeconds}</dd>
