@@ -9,6 +9,7 @@ type TypingAreaProps = { textStyle: TextSizeStyle } & Pick<
   | 'text'
   | 'paragraphStarts'
   | 'hasError'
+  | 'mistakes'
   | 'errorIndexes'
   | 'typed'
   | 'status'
@@ -26,6 +27,7 @@ export const TypingArea = ({
   text,
   paragraphStarts,
   hasError,
+  mistakes,
   errorIndexes,
   typed,
   status,
@@ -64,6 +66,7 @@ export const TypingArea = ({
         typed={typed}
         hasError={hasError}
         errorIndexes={errorIndexes}
+        mistakes={mistakes}
         textStyle={textStyle}
       />
       <p className="mt-2 hidden text-center text-sm text-slate-500 peer-[:not(:focus)]:block">

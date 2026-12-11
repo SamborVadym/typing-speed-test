@@ -101,6 +101,24 @@ describe('App', () => {
     expect(fixed[1]).toHaveAttribute('data-state', 'corrected');
   });
 
+  it('restarts with Esc, but Esc in the certificate dialog only closes it', () => {
+    render(<App />);
+    const text = fullText();
+
+    fireEvent.change(input(), { target: { value: text.slice(0, 5) } });
+    expect(input()).toHaveValue(text.slice(0, 5));
+    fireEvent.keyDown(input(), { key: 'Escape' });
+    expect(input()).toHaveValue('');
+    expect(fullText()).toBe(text);
+
+    fireEvent.change(input(), { target: { value: text } });
+    fireEvent.click(screen.getByRole('button', { name: 'Get certificate' }));
+    fireEvent.keyDown(within(screen.getByRole('form', { name: 'Certificate' })).getByLabelText('First name'), {
+      key: 'Escape',
+    });
+    expect(screen.getByRole('region', { name: 'Results' })).toBeInTheDocument();
+  });
+
   it('changes the text size and the theme', () => {
     render(<App />);
 

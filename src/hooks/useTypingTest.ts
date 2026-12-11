@@ -2,6 +2,7 @@ import type { ChangeEvent, ClipboardEvent, KeyboardEvent } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildChartLayout, buildChartPoints } from '../utils/chart';
 import { buildKeyHeat } from '../utils/keyboard';
+import { isRestartShortcut } from '../utils/shortcuts';
 import { buildPracticeText, missedKeys, missedWords } from '../utils/mistakes';
 import { newSeed } from '../utils/random';
 import {
@@ -143,6 +144,18 @@ export const useTypingTest = () => {
     inputRef.current?.focus();
   }, []);
 
+  useEffect(() => {
+    const onWindowKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (isRestartShortcut(event.key, event.target)) {
+        event.preventDefault();
+        restart();
+      }
+    };
+
+    window.addEventListener('keydown', onWindowKeyDown);
+    return () => window.removeEventListener('keydown', onWindowKeyDown);
+  }, [restart]);
+
   const selectDuration = useCallback(
     (duration: Duration) => {
       setSettings({ ...settings, duration });
@@ -184,6 +197,7 @@ export const useTypingTest = () => {
     paragraphStarts,
     typed: session.typing.typed,
     hasError: session.typing.hasError,
+    mistakes: session.typing.mistakes,
     errorIndexes,
     missedWords: missed.words,
     missedKeys: missed.keys,

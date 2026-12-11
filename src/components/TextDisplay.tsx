@@ -1,5 +1,6 @@
 import { Fragment, useMemo } from 'react';
 import { useCaretScroll } from '../hooks/useCaretScroll';
+import { useShake } from '../hooks/useShake';
 import type { TextSizeStyle } from '../utils/appearance';
 import { charClassName } from '../utils/styles';
 import { splitIntoWords } from '../utils/text';
@@ -11,6 +12,8 @@ interface TextDisplayProps {
   typed: string;
   hasError: boolean;
   errorIndexes: readonly number[];
+  /** Mistakes so far: the box shakes when it goes up. */
+  mistakes: number;
   textStyle: TextSizeStyle;
 }
 
@@ -20,50 +23,54 @@ export const TextDisplay = ({
   typed,
   hasError,
   errorIndexes,
+  mistakes,
   textStyle,
 }: TextDisplayProps) => {
   const words = useMemo(() => splitIntoWords(text), [text]);
   const breaks = useMemo(() => new Set(paragraphStarts), [paragraphStarts]);
   const errors = useMemo(() => new Set(errorIndexes), [errorIndexes]);
   const { containerRef, caretRef } = useCaretScroll(textStyle.lineHeightPx);
+  const shakeRef = useShake(mistakes);
 
   return (
-    <div
-      ref={containerRef}
-      data-testid="text-display"
-      className={`relative overflow-hidden font-mono select-none ${textStyle.box}`}
-    >
-      {words.map((word) => (
-        <Fragment key={word.start}>
-          {breaks.has(word.start) && (
-            <span data-testid="paragraph-break" className={`block ${textStyle.paragraphBreak}`} aria-hidden="true" />
-          )}
-          <span className="inline-block whitespace-pre">
-            {[...word.text].map((char, offset) => {
-              const index = word.start + offset;
-              const isCaret = index === typed.length;
-              const state = getCharState(text, typed, index, hasError, errors);
+    <div ref={shakeRef}>
+      <div
+        ref={containerRef}
+        data-testid="text-display"
+        className={`relative overflow-hidden font-mono select-none ${textStyle.box}`}
+      >
+        {words.map((word) => (
+          <Fragment key={word.start}>
+            {breaks.has(word.start) && (
+              <span data-testid="paragraph-break" className={`block ${textStyle.paragraphBreak}`} aria-hidden="true" />
+            )}
+            <span className="inline-block whitespace-pre">
+              {[...word.text].map((char, offset) => {
+                const index = word.start + offset;
+                const isCaret = index === typed.length;
+                const state = getCharState(text, typed, index, hasError, errors);
 
-              return (
-                <span
-                  key={index}
-                  ref={isCaret ? caretRef : undefined}
-                  data-state={state}
-                  className={`relative ${charClassName(state)}`}
-                >
-                  {isCaret && (
-                    <span
-                      data-testid="caret"
-                      className={`absolute -left-px w-0.5 animate-pulse bg-amber-400 ${textStyle.caret}`}
-                    />
-                  )}
-                  {char}
-                </span>
-              );
-            })}
-          </span>
-        </Fragment>
-      ))}
+                return (
+                  <span
+                    key={index}
+                    ref={isCaret ? caretRef : undefined}
+                    data-state={state}
+                    className={`relative ${charClassName(state)}`}
+                  >
+                    {isCaret && (
+                      <span
+                        data-testid="caret"
+                        className={`absolute -left-px w-0.5 animate-pulse bg-amber-400 ${textStyle.caret}`}
+                      />
+                    )}
+                    {char}
+                  </span>
+                );
+              })}
+            </span>
+          </Fragment>
+        ))}
+      </div>
     </div>
   );
 };

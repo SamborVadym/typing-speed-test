@@ -19,6 +19,6 @@ export const Controls = ({ onRestart, onNewText }: ControlsProps) => (
     >
       New text
     </button>
-    <p className="self-center text-xs text-slate-500">Tip: press Tab, then Enter to restart.</p>
+    <p className="self-center text-xs text-slate-500">Tip: press Esc to restart.</p>
   </div>
 );
