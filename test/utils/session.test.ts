@@ -4,6 +4,9 @@ import {
   getRemainingSeconds,
   handleInput,
   handleTick,
+  COUNTDOWN_MS,
+  getCountdownSeconds,
+  startSession,
 } from '../../src/utils/session';
 
 const DURATION = 15_000;
@@ -71,5 +74,27 @@ describe('session', () => {
     const finished = handleTick(running, 20_000, DURATION);
     expect(getElapsedMs(finished, 99_000)).toBe(DURATION);
     expect(getRemainingSeconds(finished, 99_000, DURATION)).toBe(0);
+  });
+
+  it('starts the timer of an idle test at the moment the countdown ended', () => {
+    const started = startSession(createSession(), 5000);
+
+    expect(started.status).toBe('running');
+    expect(started.startedAt).toBe(5000);
+    expect(getRemainingSeconds(started, 5000, DURATION)).toBe(15);
+    // A test that is already running or finished is left alone.
+    expect(startSession(started, 9000)).toBe(started);
+    const done = handleInput(started, 'a', 'a', 6000, DURATION);
+    expect(startSession(done, 9000)).toBe(done);
+  });
+
+  it('counts the countdown down as 3, 2, 1 and never shows 0', () => {
+    expect(COUNTDOWN_MS).toBe(3000);
+    expect(getCountdownSeconds(3000, 0)).toBe(3);
+    expect(getCountdownSeconds(3000, 1)).toBe(3);
+    expect(getCountdownSeconds(3000, 1000)).toBe(2);
+    expect(getCountdownSeconds(3000, 2001)).toBe(1);
+    expect(getCountdownSeconds(3000, 2999)).toBe(1);
+    expect(getCountdownSeconds(3000, 3500)).toBe(1);
   });
 });

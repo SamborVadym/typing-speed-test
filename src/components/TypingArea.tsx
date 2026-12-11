@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import type { TypingTest } from '../hooks/useTypingTest';
 import type { TextSizeStyle } from '../utils/appearance';
 import { LiveStats } from './LiveStats';
+import { StartOverlay } from './StartOverlay';
 import { TextDisplay } from './TextDisplay';
 
 type TypingAreaProps = {
@@ -19,6 +20,8 @@ type TypingAreaProps = {
   | 'errorIndexes'
   | 'typed'
   | 'status'
+  | 'countdown'
+  | 'start'
   | 'stats'
   | 'remainingSeconds'
   | 'inputRef'
@@ -40,6 +43,8 @@ export const TypingArea = ({
   errorIndexes,
   typed,
   status,
+  countdown,
+  start,
   stats,
   remainingSeconds,
   inputRef,
@@ -71,21 +76,26 @@ export const TypingArea = ({
         spellCheck={false}
         className="peer absolute inset-0 h-full w-full cursor-text opacity-0"
       />
-      <TextDisplay
-        text={text}
-        paragraphStarts={paragraphStarts}
-        typed={typed}
-        hasError={hasError}
-        errorIndexes={errorIndexes}
-        mistakes={mistakes}
-        textStyle={textStyle}
-      />
+      <div className="relative">
+        <TextDisplay
+          text={text}
+          paragraphStarts={paragraphStarts}
+          typed={typed}
+          hasError={hasError}
+          errorIndexes={errorIndexes}
+          mistakes={mistakes}
+          textStyle={textStyle}
+        />
+        <StartOverlay status={status} countdown={countdown} onStart={start} />
+      </div>
       <p className="mt-2 hidden text-center text-sm text-slate-500 peer-[:not(:focus)]:block">
-        {isTouch ? 'Tap the text to start typing.' : 'Click the text to focus and start typing.'}
+        {isTouch ? 'Tap the text to keep typing.' : 'Click the text to keep typing.'}
       </p>
     </div>
     {status === 'idle' && (
-      <p className="text-center text-sm text-slate-500">The timer starts with your first key.</p>
+      <p className="text-center text-sm text-slate-500">
+        The timer starts after a 3-second countdown, not on a key press.
+      </p>
     )}
   </section>
 );

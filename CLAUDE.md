@@ -21,6 +21,7 @@ This file holds only what you can't learn from the code. Don't add a map of the 
 - After a test the results list the words with mistakes and the letters missed most. "Practice these words" builds a text from those words; practice runs are not saved to history and give no certificate.
 - Light theme works by turning the slate scale around in `src/index.css` (class `light` on `<html>`), so components keep their usual dark-theme classes. Use slate/amber/emerald/rose colours, or add the new shade to that block.
 - Phones: below 640px the text box shows 4 shorter lines so it stays visible above the on-screen keyboard; on touch screens the typing area scrolls to the top on focus, and the Esc tip is hidden. Real phone keyboards (IME, autocorrect) can't be tested in CI; check them on a device.
+- The timer never starts on a key press (Vadym: one stray key must not start it). "Start typing" (or Enter) runs a 3-second countdown, then the timer starts and typing begins; keys before that are ignored. Esc, Restart, New text and any setting change cancel back to the Start button.
 - Settings and results history live in `sessionStorage`, so they last for one browser tab.
 
 ## How to work with Vadym

@@ -1,12 +1,19 @@
 import type { ChangeEvent, ClipboardEvent, KeyboardEvent } from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { TICK_MS, useTypingTest } from '../../src/hooks/useTypingTest';
+import { COUNTDOWN_MS } from '../../src/utils/session';
 import { SETTINGS_KEY } from '../../src/utils/settings';
 
 const change = (value: string) => ({ target: { value } }) as ChangeEvent<HTMLInputElement>;
 
 const typeText = (result: { current: ReturnType<typeof useTypingTest> }, value: string) => {
   act(() => result.current.onChange(change(value)));
+};
+
+/** Presses Start and lets the 3-second countdown run out, so typing begins. */
+const startTest = (result: { current: ReturnType<typeof useTypingTest> }) => {
+  act(() => result.current.start());
+  act(() => jest.advanceTimersByTime(COUNTDOWN_MS));
 };
 
 describe('useTypingTest', () => {
@@ -32,6 +39,7 @@ describe('useTypingTest', () => {
     const { result } = renderHook(() => useTypingTest());
     const text = result.current.text;
 
+    startTest(result);
     typeText(result, text.slice(0, 5));
     expect(result.current.status).toBe('running');
 
@@ -48,6 +56,7 @@ describe('useTypingTest', () => {
   it('finishes early when the whole text is typed and records once', () => {
     const { result, rerender } = renderHook(() => useTypingTest());
 
+    startTest(result);
     typeText(result, result.current.text);
     expect(result.current.status).toBe('finished');
     rerender();
@@ -100,6 +109,7 @@ describe('useTypingTest', () => {
     const text = result.current.text;
     const wrong = text[1] === 'x' ? 'y' : 'x';
 
+    startTest(result);
     typeText(result, `${text[0]}${wrong}`);
     expect(result.current.typed).toBe(text[0]);
     expect(result.current.hasError).toBe(true);
@@ -113,6 +123,7 @@ describe('useTypingTest', () => {
     expect(result.current.settings.stopOnError).toBe(false);
     expect(result.current.status).toBe('idle');
 
+    startTest(result);
     typeText(result, `${text[0]}${wrong}`);
     expect(result.current.typed).toBe(`${text[0]}${wrong}`);
     expect(result.current.hasError).toBe(false);
@@ -136,6 +147,7 @@ describe('useTypingTest', () => {
   it('practises the missed words without saving the result, until a new text', () => {
     const { result } = renderHook(() => useTypingTest());
     act(() => result.current.toggleStopOnError());
+    startTest(result);
     const text = result.current.text;
     const firstWord = text.split(' ')[0] as string;
     const wrong = text[0] === 'x' ? 'y' : 'x';
@@ -151,6 +163,7 @@ describe('useTypingTest', () => {
     expect(result.current.status).toBe('idle');
     expect(new Set(result.current.text.split(' '))).toEqual(new Set([firstWord]));
 
+    startTest(result);
     typeText(result, result.current.text);
     expect(result.current.status).toBe('finished');
     expect(result.current.history).toHaveLength(1);
@@ -166,5 +179,48 @@ describe('useTypingTest', () => {
     act(() => result.current.practiceMissedWords());
     act(() => result.current.selectVariant('punctuation'));
     expect(result.current.isPractice).toBe(false);
+  });
+
+  it('ignores keys until Start and the countdown are done, and Start works only once', () => {
+    const { result } = renderHook(() => useTypingTest());
+    const text = result.current.text;
+
+    typeText(result, text[0] as string);
+    expect(result.current.typed).toBe('');
+    expect(result.current.status).toBe('idle');
+
+    act(() => result.current.start());
+    expect(result.current.status).toBe('countdown');
+    expect(result.current.countdown).toBe(3);
+    typeText(result, text[0] as string);
+    expect(result.current.typed).toBe('');
+
+    act(() => jest.advanceTimersByTime(1500));
+    expect(result.current.countdown).toBe(2);
+    act(() => result.current.start());
+    act(() => jest.advanceTimersByTime(1500));
+    expect(result.current.status).toBe('running');
+    expect(result.current.countdown).toBeNull();
+
+    // Start does nothing while the test is running.
+    act(() => result.current.start());
+    expect(result.current.status).toBe('running');
+    typeText(result, text[0] as string);
+    expect(result.current.typed).toBe(text[0]);
+  });
+
+  it('starts with Enter and cancels the countdown with a restart', () => {
+    const { result } = renderHook(() => useTypingTest());
+    const enter = { key: 'Enter', preventDefault: jest.fn() };
+
+    act(() => result.current.onKeyDown(enter as unknown as KeyboardEvent<HTMLInputElement>));
+    expect(enter.preventDefault).toHaveBeenCalled();
+    expect(result.current.status).toBe('countdown');
+
+    act(() => result.current.restart());
+    expect(result.current.status).toBe('idle');
+    act(() => jest.advanceTimersByTime(5000));
+    expect(result.current.status).toBe('idle');
+    expect(result.current.remainingSeconds).toBe(60);
   });
 });
