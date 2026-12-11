@@ -1,4 +1,4 @@
-import { Fragment, useMemo } from 'react';
+import { Fragment, memo, useMemo } from 'react';
 import { useCaretScroll } from '../hooks/useCaretScroll';
 import { useShake } from '../hooks/useShake';
 import type { TextSizeStyle } from '../utils/appearance';
@@ -19,7 +19,7 @@ interface TextDisplayProps {
   textStyle: TextSizeStyle;
 }
 
-export const TextDisplay = ({
+const TextDisplayView = ({
   text,
   paragraphStarts,
   typed,
@@ -77,3 +77,9 @@ export const TextDisplay = ({
     </div>
   );
 };
+
+/**
+ * The 100 ms timer re-renders the parent on every tick, but the text box only changes when
+ * the typed text or the settings do. Memoising it skips ~500 spans and a caret layout read per tick.
+ */
+export const TextDisplay = memo(TextDisplayView);
