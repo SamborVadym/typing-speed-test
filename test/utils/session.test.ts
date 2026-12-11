@@ -23,6 +23,10 @@ describe('session', () => {
 
     expect(second.startedAt).toBe(1000);
     expect(second.typing.typed).toBe('ab');
+    expect(second.timeline).toEqual([
+      { at: 0, correctChars: 1, mistakes: 0 },
+      { at: 1000, correctChars: 2, mistakes: 0 },
+    ]);
   });
 
   it('finishes when the whole text is typed', () => {

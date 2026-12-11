@@ -1,13 +1,16 @@
+import type { ChartLayout } from '../utils/chart';
 import type { TestStats } from '../utils/stats';
+import { SpeedChart } from './SpeedChart';
 
 interface ResultsProps {
   stats: TestStats;
   isNewBest: boolean;
   /** Raw WPM equals WPM when wrong keys are never accepted, so it is shown only without stop on error. */
   showRawWpm: boolean;
+  chart: ChartLayout | null;
 }
 
-export const Results = ({ stats, isNewBest, showRawWpm }: ResultsProps) => (
+export const Results = ({ stats, isNewBest, showRawWpm, chart }: ResultsProps) => (
   <section aria-label="Results" className="flex flex-col gap-6">
     {isNewBest && <p className="text-lg font-semibold text-emerald-400">New personal best!</p>}
     <div className="flex flex-wrap items-end gap-10">
@@ -44,5 +47,6 @@ export const Results = ({ stats, isNewBest, showRawWpm }: ResultsProps) => (
         <dd className="text-xl">{Math.round(stats.elapsedMs / 1000)}s</dd>
       </div>
     </dl>
+    {chart !== null && <SpeedChart layout={chart} />}
   </section>
 );
