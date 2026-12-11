@@ -176,6 +176,21 @@ describe('App', () => {
     expect(fixed[1]).toHaveAttribute('data-state', 'corrected');
   });
 
+  it('puts the focus back in the input when the text is clicked', () => {
+    render(<App />);
+    begin();
+    const text = fullText();
+    fireEvent.change(input(), { target: { value: text.slice(0, 3) } });
+
+    act(() => input().blur());
+    expect(input()).not.toHaveFocus();
+    fireEvent.click(screen.getByTestId('text-display'));
+
+    expect(input()).toHaveFocus();
+    fireEvent.change(input(), { target: { value: text.slice(0, 4) } });
+    expect(input()).toHaveValue(text.slice(0, 4));
+  });
+
   it('restarts with Esc, but Esc in the certificate dialog only closes it', () => {
     render(<App />);
     begin();

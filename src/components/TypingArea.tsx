@@ -28,6 +28,7 @@ type TypingAreaProps = {
   | 'onChange'
   | 'onKeyDown'
   | 'onPaste'
+  | 'focusInput'
 >;
 
 export const TypingArea = ({
@@ -51,6 +52,7 @@ export const TypingArea = ({
   onChange,
   onKeyDown,
   onPaste,
+  focusInput,
 }: TypingAreaProps) => (
   <section ref={areaRef} className="flex scroll-mt-2 flex-col gap-4">
     {isPractice && (
@@ -76,7 +78,9 @@ export const TypingArea = ({
         spellCheck={false}
         className="peer absolute inset-0 h-full w-full cursor-text opacity-0"
       />
-      <div className="relative">
+      {/* Mouse and touch only: keyboard users reach the input itself with Tab. */}
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
+      <div className="relative cursor-text" onClick={focusInput}>
         <TextDisplay
           text={text}
           paragraphStarts={paragraphStarts}
