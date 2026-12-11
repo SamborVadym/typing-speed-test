@@ -1,3 +1,4 @@
+import { AppearanceBar } from './components/AppearanceBar';
 import { CertificatePanel } from './components/CertificatePanel';
 import { Controls } from './components/Controls';
 import { HistoryList } from './components/HistoryList';
@@ -5,12 +6,14 @@ import { MistakesBreakdown } from './components/MistakesBreakdown';
 import { Results } from './components/Results';
 import { SettingsBar } from './components/SettingsBar';
 import { TypingArea } from './components/TypingArea';
+import { useAppearance } from './hooks/useAppearance';
 import { useCertificate } from './hooks/useCertificate';
 import { useTypingTest } from './hooks/useTypingTest';
 
 export const App = () => {
   const test = useTypingTest();
   const certificate = useCertificate(test.lastResult);
+  const { appearance, textStyle, toggleTheme, selectTextSize } = useAppearance();
 
   return (
     <main className="mx-auto flex min-h-screen max-w-4xl flex-col gap-8 px-4 py-10 text-slate-200">
@@ -21,6 +24,11 @@ export const App = () => {
           onSelectDuration={test.selectDuration}
           onSelectVariant={test.selectVariant}
           onToggleStopOnError={test.toggleStopOnError}
+        />
+        <AppearanceBar
+          appearance={appearance}
+          onToggleTheme={toggleTheme}
+          onSelectTextSize={selectTextSize}
         />
       </header>
       {test.status === 'finished' ? (
@@ -40,7 +48,7 @@ export const App = () => {
           {test.lastResult !== null && <CertificatePanel {...certificate} />}
         </>
       ) : (
-        <TypingArea {...test} />
+        <TypingArea {...test} textStyle={textStyle} />
       )}
       <Controls onRestart={test.restart} onNewText={test.newText} />
       <HistoryList history={test.history} best={test.best} />

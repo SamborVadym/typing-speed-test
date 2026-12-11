@@ -1,5 +1,6 @@
 import { Fragment, useMemo } from 'react';
 import { useCaretScroll } from '../hooks/useCaretScroll';
+import type { TextSizeStyle } from '../utils/appearance';
 import { charClassName } from '../utils/styles';
 import { splitIntoWords } from '../utils/text';
 import { getCharState } from '../utils/typing';
@@ -10,6 +11,7 @@ interface TextDisplayProps {
   typed: string;
   hasError: boolean;
   errorIndexes: readonly number[];
+  textStyle: TextSizeStyle;
 }
 
 export const TextDisplay = ({
@@ -18,22 +20,23 @@ export const TextDisplay = ({
   typed,
   hasError,
   errorIndexes,
+  textStyle,
 }: TextDisplayProps) => {
   const words = useMemo(() => splitIntoWords(text), [text]);
   const breaks = useMemo(() => new Set(paragraphStarts), [paragraphStarts]);
   const errors = useMemo(() => new Set(errorIndexes), [errorIndexes]);
-  const { containerRef, caretRef } = useCaretScroll();
+  const { containerRef, caretRef } = useCaretScroll(textStyle.lineHeightPx);
 
   return (
     <div
       ref={containerRef}
       data-testid="text-display"
-      className="relative h-72 overflow-hidden font-mono text-2xl leading-12 select-none"
+      className={`relative overflow-hidden font-mono select-none ${textStyle.box}`}
     >
       {words.map((word) => (
         <Fragment key={word.start}>
           {breaks.has(word.start) && (
-            <span data-testid="paragraph-break" className="block h-12" aria-hidden="true" />
+            <span data-testid="paragraph-break" className={`block ${textStyle.paragraphBreak}`} aria-hidden="true" />
           )}
           <span className="inline-block whitespace-pre">
             {[...word.text].map((char, offset) => {
@@ -51,7 +54,7 @@ export const TextDisplay = ({
                   {isCaret && (
                     <span
                       data-testid="caret"
-                      className="absolute top-1 -left-px h-9 w-0.5 animate-pulse bg-amber-400"
+                      className={`absolute -left-px w-0.5 animate-pulse bg-amber-400 ${textStyle.caret}`}
                     />
                   )}
                   {char}
