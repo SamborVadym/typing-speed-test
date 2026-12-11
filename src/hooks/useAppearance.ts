@@ -6,6 +6,7 @@ import {
   textSizeStyle,
   type TextSize,
 } from '../utils/appearance';
+import { NARROW_QUERY, useMediaQuery } from './useMediaQuery';
 import { useSessionState } from './useSessionState';
 
 /** Theme and text size. The theme is a class on <html>, so the page background follows it. */
@@ -15,6 +16,8 @@ export const useAppearance = () => {
     isAppearance,
     defaultAppearance,
   );
+
+  const isNarrow = useMediaQuery(NARROW_QUERY);
 
   useEffect(() => {
     document.documentElement.classList.toggle('light', appearance.theme === 'light');
@@ -31,7 +34,7 @@ export const useAppearance = () => {
 
   return {
     appearance,
-    textStyle: textSizeStyle(appearance.textSize),
+    textStyle: textSizeStyle(appearance.textSize, isNarrow),
     toggleTheme,
     selectTextSize,
   };

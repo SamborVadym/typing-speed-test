@@ -12,8 +12,8 @@ export const charClassName = (state: CharState): string => CHAR_CLASSES[state];
 
 export const optionClassName = (isSelected: boolean): string =>
   isSelected
-    ? 'rounded-md px-3 py-1 text-sm font-medium bg-amber-400 text-slate-900'
-    : 'rounded-md px-3 py-1 text-sm font-medium text-slate-400 hover:text-slate-100';
+    ? 'rounded-md px-3 py-1 pointer-coarse:py-2.5 text-sm font-medium bg-amber-400 text-slate-900'
+    : 'rounded-md px-3 py-1 pointer-coarse:py-2.5 text-sm font-medium text-slate-400 hover:text-slate-100';
 
 const HEAT_CLASSES: Record<HeatLevel, string> = {
   0: 'bg-slate-800 text-slate-500',

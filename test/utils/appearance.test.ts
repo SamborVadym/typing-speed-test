@@ -15,4 +15,14 @@ describe('appearance', () => {
     expect(textSizeStyle('medium').box).toContain('text-2xl');
     expect(textSizeStyle('large').lineHeightPx).toBe(56);
   });
+
+  it('uses shorter lines on a narrow screen', () => {
+    expect(textSizeStyle('medium', true)).toMatchObject({ box: 'h-40 text-lg leading-10', lineHeightPx: 40 });
+    // The box always shows a whole number of lines.
+    for (const size of ['small', 'medium', 'large'] as const) {
+      const { box, lineHeightPx } = textSizeStyle(size, true);
+      const height = Number(/h-(\d+)/.exec(box)?.[1]) * 4;
+      expect(height % lineHeightPx).toBe(0);
+    }
+  });
 });

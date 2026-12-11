@@ -119,6 +119,26 @@ describe('App', () => {
     expect(screen.getByRole('region', { name: 'Results' })).toBeInTheDocument();
   });
 
+  it('uses touch wording and hides the Esc tip on a touch screen', () => {
+    const original = window.matchMedia;
+    window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+      matches: query.includes('pointer: coarse'),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+    }));
+
+    const { unmount } = render(<App />);
+    fireEvent.blur(input());
+    expect(screen.getByText('Tap the text to start typing.')).toBeInTheDocument();
+    expect(screen.queryByText(/press Esc to restart/)).not.toBeInTheDocument();
+
+    unmount();
+    window.matchMedia = original;
+    render(<App />);
+    expect(screen.getByText('Click the text to focus and start typing.')).toBeInTheDocument();
+    expect(screen.getByText(/press Esc to restart/)).toBeInTheDocument();
+  });
+
   it('changes the text size and the theme', () => {
     render(<App />);
 
