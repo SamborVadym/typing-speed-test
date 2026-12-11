@@ -1,10 +1,19 @@
-import { applyInput, initialTypingState, type TypingState } from './typing';
+import { applyInput, countCorrectChars, initialTypingState, type TypingState } from './typing';
 
 export type SessionStatus = 'idle' | 'running' | 'finished';
+
+/** Progress after one input, for the speed chart. */
+export interface ProgressPoint {
+  /** Milliseconds since the start. */
+  at: number;
+  correctChars: number;
+  mistakes: number;
+}
 
 export interface TestSession {
   status: SessionStatus;
   typing: TypingState;
+  timeline: readonly ProgressPoint[];
   startedAt: number | null;
   endedAt: number | null;
 }
@@ -12,6 +21,7 @@ export interface TestSession {
 export const createSession = (): TestSession => ({
   status: 'idle',
   typing: initialTypingState,
+  timeline: [],
   startedAt: null,
   endedAt: null,
 });
@@ -45,7 +55,18 @@ export const handleInput = (
   }
 
   const typing = applyInput(session.typing, target, value, stopOnError);
-  const running: TestSession = { ...session, status: 'running', typing, startedAt };
+  const point: ProgressPoint = {
+    at: now - startedAt,
+    correctChars: countCorrectChars(target, typing.typed),
+    mistakes: typing.mistakes,
+  };
+  const running: TestSession = {
+    ...session,
+    status: 'running',
+    typing,
+    timeline: [...session.timeline, point],
+    startedAt,
+  };
 
   return typing.typed.length >= target.length ? finishAt(running, now) : running;
 };

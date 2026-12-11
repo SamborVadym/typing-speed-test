@@ -43,10 +43,13 @@ describe('App', () => {
     expect(screen.getByLabelText('Live accuracy')).toHaveTextContent('50%');
 
     // Free typing: the wrong letter stays, so raw WPM differs and is shown.
+    act(() => jest.advanceTimersByTime(1500));
     fireEvent.change(input(), { target: { value: `${text[0]}${wrong}${text.slice(2)}` } });
     const results = screen.getByRole('region', { name: 'Results' });
     expect(within(results).getByText('Raw WPM')).toBeInTheDocument();
     expect(within(results).getByText('Mistakes').nextElementSibling).toHaveTextContent('1');
+    expect(within(results).getByTestId('speed-chart')).toBeInTheDocument();
+    expect(within(results).getAllByTestId('mistake-dot')).toHaveLength(1);
   });
 
   it('shows results and history after the text is done', () => {

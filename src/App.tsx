@@ -29,6 +29,7 @@ export const App = () => {
             stats={test.stats}
             isNewBest={test.isNewBest}
             showRawWpm={!test.settings.stopOnError}
+            chart={test.chart}
           />
           <MistakesBreakdown
             missedWords={test.missedWords}

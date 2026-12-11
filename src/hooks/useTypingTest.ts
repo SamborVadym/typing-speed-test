@@ -1,5 +1,6 @@
 import type { ChangeEvent, ClipboardEvent, KeyboardEvent } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { buildChartLayout, buildChartPoints } from '../utils/chart';
 import { buildKeyHeat } from '../utils/keyboard';
 import { buildPracticeText, missedKeys, missedWords } from '../utils/mistakes';
 import { newSeed } from '../utils/random';
@@ -76,6 +77,11 @@ export const useTypingTest = () => {
   const stats = useMemo(
     () => computeStats(text, session.typing, getElapsedMs(session, now)),
     [text, session, now],
+  );
+
+  const chart = useMemo(
+    () => (isFinished ? buildChartLayout(buildChartPoints(session.timeline, stats.elapsedMs)) : null),
+    [isFinished, session.timeline, stats.elapsedMs],
   );
 
   useEffect(() => {
@@ -182,6 +188,7 @@ export const useTypingTest = () => {
     missedWords: missed.words,
     missedKeys: missed.keys,
     keyHeat: missed.keyHeat,
+    chart,
     status: session.status,
     stats,
     remainingSeconds: getRemainingSeconds(session, now, durationMs),
