@@ -2,6 +2,8 @@ import {
   buildChartLayout,
   buildChartPoints,
   chartMaxWpm,
+  mistakeDotRadius,
+  mistakeLabel,
   toChartXY,
   toPolyline,
 } from '../../src/utils/chart';
@@ -65,8 +67,8 @@ describe('chart geometry', () => {
     expect(layout.maxWpm).toBe(80);
     expect(layout.line.split(' ')).toHaveLength(3);
     expect(layout.mistakeDots).toEqual([
-      { second: 2, mistakes: 2, x: 100, y: 20 },
-      { second: 3, mistakes: 1, x: 200, y: 0 },
+      { second: 2, radius: 5, label: '2s: 2 mistakes', x: 100, y: 20 },
+      { second: 3, radius: 4, label: '3s: 1 mistake', x: 200, y: 0 },
     ]);
     expect(layout.gridLines.map(({ wpm }) => wpm)).toEqual([0, 20, 40, 60, 80]);
     expect(layout.gridLines[4]?.y).toBe(0);
@@ -76,5 +78,18 @@ describe('chart geometry', () => {
   it('labels every 10 seconds', () => {
     const long = buildChartPoints([{ at: 0, correctChars: 50, mistakes: 0 }], 30_000);
     expect(buildChartLayout(long).timeLabels.map(({ second }) => second)).toEqual([1, 10, 20, 30]);
+  });
+});
+
+describe('mistake dots', () => {
+  it('grow with the mistakes up to a limit', () => {
+    expect(mistakeDotRadius(1)).toBe(4);
+    expect(mistakeDotRadius(3)).toBe(6);
+    expect(mistakeDotRadius(10)).toBe(6);
+  });
+
+  it('labels one mistake in the singular and more in the plural', () => {
+    expect(mistakeLabel(4, 1)).toBe('4s: 1 mistake');
+    expect(mistakeLabel(4, 2)).toBe('4s: 2 mistakes');
   });
 });
