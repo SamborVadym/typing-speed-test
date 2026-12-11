@@ -132,4 +132,39 @@ describe('useTypingTest', () => {
     expect(letter.preventDefault).not.toHaveBeenCalled();
     expect(paste.preventDefault).toHaveBeenCalled();
   });
+
+  it('practises the missed words without saving the result, until a new text', () => {
+    const { result } = renderHook(() => useTypingTest());
+    act(() => result.current.toggleStopOnError());
+    const text = result.current.text;
+    const firstWord = text.split(' ')[0] as string;
+    const wrong = text[0] === 'x' ? 'y' : 'x';
+
+    typeText(result, `${wrong}${text.slice(1)}`);
+    expect(result.current.status).toBe('finished');
+    expect(result.current.history).toHaveLength(1);
+    expect(result.current.missedWords).toEqual([{ word: firstWord, count: 1 }]);
+    expect(result.current.missedKeys).toEqual([{ key: (text[0] as string).toLowerCase(), count: 1 }]);
+
+    act(() => result.current.practiceMissedWords());
+    expect(result.current.isPractice).toBe(true);
+    expect(result.current.status).toBe('idle');
+    expect(new Set(result.current.text.split(' '))).toEqual(new Set([firstWord]));
+
+    typeText(result, result.current.text);
+    expect(result.current.status).toBe('finished');
+    expect(result.current.history).toHaveLength(1);
+    expect(result.current.lastResult).toBeNull();
+    expect(result.current.isNewBest).toBe(false);
+
+    act(() => result.current.restart());
+    expect(result.current.isPractice).toBe(true);
+
+    act(() => result.current.newText());
+    expect(result.current.isPractice).toBe(false);
+
+    act(() => result.current.practiceMissedWords());
+    act(() => result.current.selectVariant('punctuation'));
+    expect(result.current.isPractice).toBe(false);
+  });
 });

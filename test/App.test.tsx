@@ -98,6 +98,27 @@ describe('App', () => {
     expect(fixed[1]).toHaveAttribute('data-state', 'corrected');
   });
 
+  it('shows your mistakes and lets you practise those words', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Stop on error' }));
+    const text = fullText();
+    const wrong = text[0] === 'x' ? 'y' : 'x';
+    const firstWord = text.split(' ')[0] as string;
+
+    fireEvent.change(input(), { target: { value: `${wrong}${text.slice(1)}` } });
+    const mistakes = screen.getByRole('region', { name: 'Your mistakes' });
+    expect(within(mistakes).getByText(firstWord)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Get certificate' })).toBeInTheDocument();
+
+    fireEvent.click(within(mistakes).getByRole('button', { name: 'Practice these words' }));
+    expect(screen.getByText(/Practice: the words you got wrong/)).toBeInTheDocument();
+    expect(new Set(fullText().split(' '))).toEqual(new Set([firstWord]));
+
+    fireEvent.change(input(), { target: { value: fullText() } });
+    expect(screen.getByText('No mistakes this time. Clean run!')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Get certificate' })).not.toBeInTheDocument();
+  });
+
   it('offers a certificate after the test', async () => {
     render(<App />);
     fireEvent.change(input(), { target: { value: fullText() } });

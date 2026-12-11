@@ -18,6 +18,7 @@ This file holds only what you can't learn from the code. Don't add a map of the 
 - Texts: short paragraphs (the default) and common words with punctuation and numbers. Vadym dropped the plain Words mode and the 15s time (times are 30/45/60s, 60s is the default). Paragraphs are written for this app (`src/data/words.ts`). Don't copy quotes or text from books, songs or other sites. A paragraph break is typed as a space, not Enter.
 - "Stop on error" is on by default (Vadym's choice): a wrong key is counted but not accepted, so the caret waits for the right letter.
 - Certificate: drawn on a canvas and saved as a PDF with jsPDF (loaded only on click). It is in English, and names must be English letters (Vadym's choice). It is a personal result, not a verifiable certificate.
+- After a test the results list the words with mistakes and the letters missed most. "Practice these words" builds a text from those words; practice runs are not saved to history and give no certificate.
 - Settings and results history live in `sessionStorage`, so they last for one browser tab.
 
 ## How to work with Vadym

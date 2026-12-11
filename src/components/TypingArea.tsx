@@ -4,6 +4,7 @@ import { TextDisplay } from './TextDisplay';
 
 type TypingAreaProps = Pick<
   TypingTest,
+  | 'isPractice'
   | 'text'
   | 'paragraphStarts'
   | 'hasError'
@@ -19,6 +20,7 @@ type TypingAreaProps = Pick<
 >;
 
 export const TypingArea = ({
+  isPractice,
   text,
   paragraphStarts,
   hasError,
@@ -33,6 +35,12 @@ export const TypingArea = ({
   onPaste,
 }: TypingAreaProps) => (
   <section className="flex flex-col gap-4">
+    {isPractice && (
+      <p className="text-center text-sm text-amber-300">
+        Practice: the words you got wrong. It isn&apos;t saved to your results. Press New text to
+        leave.
+      </p>
+    )}
     <LiveStats remainingSeconds={remainingSeconds} wpm={stats.wpm} accuracy={stats.accuracy} />
     <div className="relative">
       <input

@@ -1,5 +1,6 @@
 import type { ChangeEvent, ClipboardEvent, KeyboardEvent } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { buildPracticeText, missedKeys, missedWords } from '../utils/mistakes';
 import { newSeed } from '../utils/random';
 import {
   createSession,
@@ -29,6 +30,8 @@ export const useTypingTest = () => {
   const [settings, setSettings] = useSessionState(SETTINGS_KEY, isSettings, defaultSettings);
   const [seed, setSeed] = useState(newSeed);
   const [session, setSession] = useState<TestSession>(createSession);
+  /** Words to practise after a test; null for a normal text. */
+  const [practiceWords, setPracticeWords] = useState<readonly string[] | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const { history, best, isNewBest, record } = useHistory();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -36,11 +39,20 @@ export const useTypingTest = () => {
 
   const durationMs = settings.duration * 1000;
   const { text, paragraphStarts } = useMemo(
-    () => generateText(settings.variant, seed),
-    [settings.variant, seed],
+    () =>
+      practiceWords === null
+        ? generateText(settings.variant, seed)
+        : { text: buildPracticeText(practiceWords, seed), paragraphStarts: [] },
+    [practiceWords, settings.variant, seed],
   );
+  const isPractice = practiceWords !== null;
   const isRunning = session.status === 'running';
   const isFinished = session.status === 'finished';
+  const { errorIndexes } = session.typing;
+  const missed = useMemo(
+    () => ({ words: missedWords(text, errorIndexes), keys: missedKeys(text, errorIndexes) }),
+    [text, errorIndexes],
+  );
 
   useEffect(() => {
     if (!isRunning) {
@@ -62,7 +74,8 @@ export const useTypingTest = () => {
   );
 
   useEffect(() => {
-    if (!isFinished || recordedRef.current === session) {
+    // Practice texts are made of your own mistakes, so they don't count as results.
+    if (!isFinished || isPractice || recordedRef.current === session) {
       return;
     }
 
@@ -75,7 +88,7 @@ export const useTypingTest = () => {
       variant: settings.variant,
       finishedAt: session.endedAt ?? Date.now(),
     });
-  }, [isFinished, session, stats, settings, record]);
+  }, [isFinished, isPractice, session, stats, settings, record]);
 
   useEffect(() => {
     if (session.status === 'idle') {
@@ -111,8 +124,9 @@ export const useTypingTest = () => {
     inputRef.current?.focus();
   }, []);
 
-  /** A new random text, from the start. */
+  /** A new random text, from the start. Also leaves practice. */
   const newText = useCallback(() => {
+    setPracticeWords(null);
     setSeed(newSeed());
     setSession(createSession());
     inputRef.current?.focus();
@@ -130,6 +144,7 @@ export const useTypingTest = () => {
   const selectVariant = useCallback(
     (variant: TextVariant) => {
       setSettings({ ...settings, variant });
+      setPracticeWords(null);
       setSeed(newSeed());
       setSession(createSession());
       inputRef.current?.focus();
@@ -143,20 +158,31 @@ export const useTypingTest = () => {
     inputRef.current?.focus();
   }, [settings, setSettings]);
 
+  /** A new text made of the words you got wrong in this test. */
+  const practiceMissedWords = useCallback(() => {
+    setPracticeWords(missed.words.map(({ word }) => word));
+    setSeed(newSeed());
+    setSession(createSession());
+    inputRef.current?.focus();
+  }, [missed.words]);
+
   return {
     settings,
+    isPractice,
     text,
     paragraphStarts,
     typed: session.typing.typed,
     hasError: session.typing.hasError,
-    errorIndexes: session.typing.errorIndexes,
+    errorIndexes,
+    missedWords: missed.words,
+    missedKeys: missed.keys,
     status: session.status,
     stats,
     remainingSeconds: getRemainingSeconds(session, now, durationMs),
     history,
     best,
-    isNewBest,
-    lastResult: isFinished ? (history[0] ?? null) : null,
+    isNewBest: isNewBest && !isPractice,
+    lastResult: isFinished && !isPractice ? (history[0] ?? null) : null,
     inputRef,
     onChange,
     onKeyDown,
@@ -166,6 +192,7 @@ export const useTypingTest = () => {
     selectDuration,
     selectVariant,
     toggleStopOnError,
+    practiceMissedWords,
   };
 };
 
