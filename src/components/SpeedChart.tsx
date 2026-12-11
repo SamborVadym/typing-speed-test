@@ -41,9 +41,9 @@ export const SpeedChart = ({ layout }: SpeedChartProps) => (
         strokeLinejoin="round"
         strokeLinecap="round"
       />
-      {layout.mistakeDots.map(({ second, mistakes, x, y }) => (
-        <circle key={second} data-testid="mistake-dot" cx={x} cy={y} r={3 + Math.min(mistakes, 3)} className="fill-rose-500">
-          <title>{`${second}s: ${mistakes} mistake${mistakes === 1 ? '' : 's'}`}</title>
+      {layout.mistakeDots.map(({ second, x, y, radius, label }) => (
+        <circle key={second} data-testid="mistake-dot" cx={x} cy={y} r={radius} className="fill-rose-500">
+          <title>{label}</title>
         </circle>
       ))}
     </svg>

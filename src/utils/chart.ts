@@ -73,11 +73,22 @@ export const toPolyline = (points: readonly ChartPoint[], maxWpm: number, size: 
     })
     .join(' ');
 
+const BASE_DOT_RADIUS = 3;
+const MAX_EXTRA_DOT_RADIUS = 3;
+
+/** A dot grows with the mistakes in that second, up to a limit. */
+export const mistakeDotRadius = (mistakes: number): number =>
+  BASE_DOT_RADIUS + Math.min(mistakes, MAX_EXTRA_DOT_RADIUS);
+
+/** Tooltip text for a second with mistakes, e.g. "4s: 2 mistakes". */
+export const mistakeLabel = (second: number, mistakes: number): string =>
+  `${second}s: ${mistakes} mistake${mistakes === 1 ? '' : 's'}`;
+
 export interface ChartLayout {
   maxWpm: number;
   line: string;
   /** Seconds with mistakes, drawn as red dots on the line. */
-  mistakeDots: { second: number; mistakes: number; x: number; y: number }[];
+  mistakeDots: { second: number; x: number; y: number; radius: number; label: string }[];
   /** Horizontal guide lines with their WPM labels. */
   gridLines: { wpm: number; y: number }[];
   /** Labels on the time axis. */
@@ -100,7 +111,12 @@ export const buildChartLayout = (
     line: toPolyline(points, maxWpm, size),
     mistakeDots: points
       .filter(({ mistakes }) => mistakes > 0)
-      .map((point) => ({ second: point.second, mistakes: point.mistakes, ...place(point) })),
+      .map((point) => ({
+        second: point.second,
+        radius: mistakeDotRadius(point.mistakes),
+        label: mistakeLabel(point.second, point.mistakes),
+        ...place(point),
+      })),
     gridLines: Array.from({ length: GRID_PARTS + 1 }, (_, part) => ({
       wpm: (maxWpm / GRID_PARTS) * part,
       y: size.height - (part / GRID_PARTS) * size.height,
