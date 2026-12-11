@@ -19,7 +19,7 @@ export const KeyboardHeatmap = ({ rows }: KeyboardHeatmapProps) => (
               data-level={level}
               title={count > 0 ? `${count} missed` : undefined}
               className={`flex h-9 items-center justify-center rounded font-mono text-sm sm:h-10 ${
-                key === ' ' ? 'w-56 sm:w-72' : 'w-6 sm:w-9'
+                key === ' ' ? 'w-44 sm:w-72' : 'w-5 sm:w-9'
               } ${heatClassName(level)}`}
             >
               {key === ' ' ? 'space' : key}

@@ -1,9 +1,15 @@
+import type { RefObject } from 'react';
 import type { TypingTest } from '../hooks/useTypingTest';
 import type { TextSizeStyle } from '../utils/appearance';
 import { LiveStats } from './LiveStats';
 import { TextDisplay } from './TextDisplay';
 
-type TypingAreaProps = { textStyle: TextSizeStyle } & Pick<
+type TypingAreaProps = {
+  textStyle: TextSizeStyle;
+  isTouch: boolean;
+  areaRef: RefObject<HTMLElement | null>;
+  onFocus: () => void;
+} & Pick<
   TypingTest,
   | 'isPractice'
   | 'text'
@@ -23,6 +29,9 @@ type TypingAreaProps = { textStyle: TextSizeStyle } & Pick<
 
 export const TypingArea = ({
   textStyle,
+  isTouch,
+  areaRef,
+  onFocus,
   isPractice,
   text,
   paragraphStarts,
@@ -38,7 +47,7 @@ export const TypingArea = ({
   onKeyDown,
   onPaste,
 }: TypingAreaProps) => (
-  <section className="flex flex-col gap-4">
+  <section ref={areaRef} className="flex scroll-mt-2 flex-col gap-4">
     {isPractice && (
       <p className="text-center text-sm text-amber-300">
         Practice: the words you got wrong. It isn&apos;t saved to your results. Press New text to
@@ -53,6 +62,8 @@ export const TypingArea = ({
         onChange={onChange}
         onKeyDown={onKeyDown}
         onPaste={onPaste}
+        onFocus={onFocus}
+        enterKeyHint="done"
         aria-label="Type the text here"
         autoComplete="off"
         autoCapitalize="off"
@@ -70,7 +81,7 @@ export const TypingArea = ({
         textStyle={textStyle}
       />
       <p className="mt-2 hidden text-center text-sm text-slate-500 peer-[:not(:focus)]:block">
-        Click the text to focus and start typing.
+        {isTouch ? 'Tap the text to start typing.' : 'Click the text to focus and start typing.'}
       </p>
     </div>
     {status === 'idle' && (
