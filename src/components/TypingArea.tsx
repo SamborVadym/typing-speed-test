@@ -1,8 +1,9 @@
 import type { TypingTest } from '../hooks/useTypingTest';
+import type { TextSizeStyle } from '../utils/appearance';
 import { LiveStats } from './LiveStats';
 import { TextDisplay } from './TextDisplay';
 
-type TypingAreaProps = Pick<
+type TypingAreaProps = { textStyle: TextSizeStyle } & Pick<
   TypingTest,
   | 'isPractice'
   | 'text'
@@ -20,6 +21,7 @@ type TypingAreaProps = Pick<
 >;
 
 export const TypingArea = ({
+  textStyle,
   isPractice,
   text,
   paragraphStarts,
@@ -62,6 +64,7 @@ export const TypingArea = ({
         typed={typed}
         hasError={hasError}
         errorIndexes={errorIndexes}
+        textStyle={textStyle}
       />
       <p className="mt-2 hidden text-center text-sm text-slate-500 peer-[:not(:focus)]:block">
         Click the text to focus and start typing.

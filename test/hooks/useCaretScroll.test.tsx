@@ -1,8 +1,10 @@
 import { render } from '@testing-library/react';
-import { LINE_HEIGHT_PX, useCaretScroll } from '../../src/hooks/useCaretScroll';
+import { useCaretScroll } from '../../src/hooks/useCaretScroll';
+
+const LINE_HEIGHT_PX = 48;
 
 const Box = ({ show, offsetTop }: { show: boolean; offsetTop: number }) => {
-  const { containerRef, caretRef } = useCaretScroll();
+  const { containerRef, caretRef } = useCaretScroll(LINE_HEIGHT_PX);
 
   return (
     <div ref={containerRef} data-testid="box">

@@ -101,6 +101,18 @@ describe('App', () => {
     expect(fixed[1]).toHaveAttribute('data-state', 'corrected');
   });
 
+  it('changes the text size and the theme', () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Large' }));
+    expect(screen.getByTestId('text-display')).toHaveClass('text-3xl');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Light theme' }));
+    expect(document.documentElement).toHaveClass('light');
+    fireEvent.click(screen.getByRole('button', { name: 'Light theme' }));
+    expect(document.documentElement).not.toHaveClass('light');
+  });
+
   it('shows your mistakes and lets you practise those words', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Stop on error' }));
