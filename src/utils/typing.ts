@@ -7,16 +7,26 @@ export interface TypingState {
   mistakes: number;
   /** With "stop on error": the last key was wrong, so the caret waits for the right one. */
   hasError: boolean;
+  /** Positions where a wrong key was typed at least once, sorted. Fixed ones show as "corrected". */
+  errorIndexes: readonly number[];
 }
 
-export type CharState = 'correct' | 'incorrect' | 'pending';
+/** "corrected" is a right letter at a position that had a mistake before. */
+export type CharState = 'correct' | 'corrected' | 'incorrect' | 'pending';
+
+const NO_ERRORS: ReadonlySet<number> = new Set();
 
 export const initialTypingState: TypingState = {
   typed: '',
   keystrokes: 0,
   mistakes: 0,
   hasError: false,
+  errorIndexes: [],
 };
+
+/** Adds positions to a sorted list of positions, without duplicates. */
+export const addIndexes = (indexes: readonly number[], added: readonly number[]): number[] =>
+  added.length === 0 ? [...indexes] : [...new Set([...indexes, ...added])].sort((a, b) => a - b);
 
 export const commonPrefixLength = (first: string, second: string): number => {
   let length = 0;
@@ -40,12 +50,12 @@ export const applyInput = (
 ): TypingState => {
   const value = nextValue.slice(0, target.length);
   const keptLength = commonPrefixLength(state.typed, value);
-  let mistakes = 0;
+  const wrongIndexes: number[] = [];
   let acceptedLength = value.length;
 
   for (let index = keptLength; index < value.length; index += 1) {
     if (value[index] !== target[index]) {
-      mistakes += 1;
+      wrongIndexes.push(index);
 
       if (stopOnError) {
         acceptedLength = index;
@@ -57,8 +67,9 @@ export const applyInput = (
   return {
     typed: value.slice(0, acceptedLength),
     keystrokes: state.keystrokes + value.length - keptLength,
-    mistakes: state.mistakes + mistakes,
+    mistakes: state.mistakes + wrongIndexes.length,
     hasError: acceptedLength < value.length,
+    errorIndexes: addIndexes(state.errorIndexes, wrongIndexes),
   };
 };
 
@@ -67,6 +78,7 @@ export const getCharState = (
   typed: string,
   index: number,
   hasError = false,
+  errorIndexes: ReadonlySet<number> = NO_ERRORS,
 ): CharState => {
   if (hasError && index === typed.length) {
     return 'incorrect';
@@ -76,7 +88,11 @@ export const getCharState = (
     return 'pending';
   }
 
-  return typed[index] === target[index] ? 'correct' : 'incorrect';
+  if (typed[index] !== target[index]) {
+    return 'incorrect';
+  }
+
+  return errorIndexes.has(index) ? 'corrected' : 'correct';
 };
 
 export const countCorrectChars = (target: string, typed: string): number =>

@@ -3,6 +3,7 @@ import { charClassName, optionClassName } from '../../src/utils/styles';
 describe('styles', () => {
   it('maps states to classes', () => {
     expect(charClassName('correct')).toContain('text-slate-100');
+    expect(charClassName('corrected')).toContain('text-emerald-400');
     expect(charClassName('incorrect')).toContain('text-rose-400');
     expect(charClassName('pending')).toContain('text-slate-500');
     expect(optionClassName(true)).toContain('bg-amber-400');

@@ -80,6 +80,11 @@ describe('App', () => {
     expect(chars[1]).toHaveAttribute('data-state', 'incorrect');
     expect(chars[1]).toContainElement(screen.getByTestId('caret'));
     expect(chars[2]).toHaveAttribute('data-state', 'pending');
+
+    fireEvent.change(input(), { target: { value: text.slice(0, 2) } });
+    const fixed = screen.getByTestId('text-display').querySelectorAll('[data-state]');
+    expect(fixed[0]).toHaveAttribute('data-state', 'correct');
+    expect(fixed[1]).toHaveAttribute('data-state', 'corrected');
   });
 
   it('switches text variant and time', () => {
