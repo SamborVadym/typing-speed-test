@@ -1,5 +1,5 @@
-import type { ChangeEvent, FormEvent } from 'react';
-import { useCallback, useState } from 'react';
+import type { ChangeEvent, FormEvent, KeyboardEvent, MouseEvent } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   buildCertificate,
   hasInvalidNameCharacters,
@@ -17,11 +17,27 @@ const EMPTY_NAMES: CertificateNames = { firstName: '', lastName: '' };
 
 export type CertificateStatus = 'idle' | 'generating' | 'error';
 
-/** The "Get certificate" form: names are kept in sessionStorage so the next one is quicker. */
+/**
+ * The "Get certificate" modal: names are kept in sessionStorage so the next one is quicker.
+ * Focus moves to the first field on open and back to the button on close.
+ */
 export const useCertificate = (result: TestResult | null) => {
   const [names, setNames] = useSessionState(NAMES_KEY, isCertificateNames, EMPTY_NAMES);
   const [isOpen, setIsOpen] = useState(false);
   const [status, setStatus] = useState<CertificateStatus>('idle');
+  const openButtonRef = useRef<HTMLButtonElement>(null);
+  const firstInputRef = useRef<HTMLInputElement>(null);
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      firstInputRef.current?.focus();
+    } else if (wasOpenRef.current) {
+      openButtonRef.current?.focus();
+    }
+
+    wasOpenRef.current = isOpen;
+  }, [isOpen]);
 
   const canSubmit =
     result !== null &&
@@ -35,6 +51,26 @@ export const useCertificate = (result: TestResult | null) => {
     setIsOpen(false);
     setStatus('idle');
   }, []);
+
+  const onDialogKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        close();
+      }
+    },
+    [close],
+  );
+
+  /** A click on the dimmed backdrop (not inside the dialog) closes it. */
+  const onBackdropClick = useCallback(
+    (event: MouseEvent<HTMLDivElement>) => {
+      if (event.target === event.currentTarget) {
+        close();
+      }
+    },
+    [close],
+  );
 
   const onFirstNameChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => setNames({ ...names, firstName: event.target.value }),
@@ -75,8 +111,12 @@ export const useCertificate = (result: TestResult | null) => {
     names,
     status,
     canSubmit,
+    openButtonRef,
+    firstInputRef,
     open,
     close,
+    onDialogKeyDown,
+    onBackdropClick,
     onFirstNameChange,
     onLastNameChange,
     onSubmit,
