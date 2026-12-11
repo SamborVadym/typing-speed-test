@@ -1,6 +1,7 @@
 import { CertificatePanel } from './components/CertificatePanel';
 import { Controls } from './components/Controls';
 import { HistoryList } from './components/HistoryList';
+import { MistakesBreakdown } from './components/MistakesBreakdown';
 import { Results } from './components/Results';
 import { SettingsBar } from './components/SettingsBar';
 import { TypingArea } from './components/TypingArea';
@@ -29,7 +30,12 @@ export const App = () => {
             isNewBest={test.isNewBest}
             showRawWpm={!test.settings.stopOnError}
           />
-          <CertificatePanel {...certificate} />
+          <MistakesBreakdown
+            missedWords={test.missedWords}
+            missedKeys={test.missedKeys}
+            onPractice={test.practiceMissedWords}
+          />
+          {test.lastResult !== null && <CertificatePanel {...certificate} />}
         </>
       ) : (
         <TypingArea {...test} />
