@@ -1,25 +1,5 @@
-import { applyInput, countCorrectChars, initialTypingState, type TypingState } from './typing';
-
-export type SessionStatus = 'idle' | 'running' | 'finished';
-
-/** What the page shows: a session status, or the countdown between Start and the timer. */
-export type TestStatus = SessionStatus | 'countdown';
-
-/** Progress after one input, for the speed chart. */
-export interface ProgressPoint {
-  /** Milliseconds since the start. */
-  at: number;
-  correctChars: number;
-  mistakes: number;
-}
-
-export interface TestSession {
-  status: SessionStatus;
-  typing: TypingState;
-  timeline: readonly ProgressPoint[];
-  startedAt: number | null;
-  endedAt: number | null;
-}
+import { applyInput, countCorrectChars, initialTypingState } from './typing';
+import type { ProgressPoint, TestSession } from '../types/session';
 
 /** How long the countdown lasts between pressing Start and the timer starting. */
 export const COUNTDOWN_MS = 3000;

@@ -1,17 +1,6 @@
-import { countCorrectChars, type TypingState } from './typing';
-
-export interface TestStats {
-  /** Words per minute, counting only correct characters (5 characters = 1 word). */
-  wpm: number;
-  /** Words per minute, counting every typed character. */
-  rawWpm: number;
-  /** Share of keystrokes that were right, in percent. */
-  accuracy: number;
-  correctChars: number;
-  /** Wrong key presses, including ones fixed later (with stop on error, the only kind). */
-  mistakes: number;
-  elapsedMs: number;
-}
+import { countCorrectChars } from './typing';
+import type { TypingState } from '../types/typing';
+import type { TestStats } from '../types/results';
 
 export const CHARS_PER_WORD = 5;
 const MS_PER_MINUTE = 60_000;

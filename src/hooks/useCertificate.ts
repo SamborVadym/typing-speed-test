@@ -5,18 +5,15 @@ import {
   hasInvalidNameCharacters,
   isCertificateNames,
   isValidName,
-  type CertificateNames,
 } from '../utils/certificate';
 import { downloadCertificatePdf, PdfLoadError } from '../utils/certificatePdf';
-import type { TestResult } from '../utils/history';
 import { useSessionState } from './useSessionState';
+import type { CertificateNames, CertificateStatus } from '../types/certificate';
+import type { TestResult } from '../types/results';
 
 export const NAMES_KEY = 'typing-speed-test:certificate-names';
 
 const EMPTY_NAMES: CertificateNames = { firstName: '', lastName: '' };
-
-/** "load-error": the PDF library could not be loaded, so reloading the page helps. */
-export type CertificateStatus = 'idle' | 'generating' | 'error' | 'load-error';
 
 /**
  * The "Get certificate" modal: names are kept in sessionStorage so the next one is quicker.
@@ -137,5 +134,3 @@ export const useCertificate = (result: TestResult | null) => {
     onSubmit,
   };
 };
-
-export type Certificate = ReturnType<typeof useCertificate>;

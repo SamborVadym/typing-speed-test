@@ -1,5 +1,5 @@
-import type { HeatLevel } from './keyboard';
-import type { CharState } from './typing';
+import type { HeatLevel } from '../types/keyboard';
+import type { CharState } from '../types/typing';
 
 const CHAR_CLASSES: Record<CharState, string> = {
   correct: 'text-slate-100',

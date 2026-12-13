@@ -1,17 +1,6 @@
 import { createRandom, shuffle } from './random';
 import { splitIntoWords } from './text';
-
-export interface MissedWord {
-  word: string;
-  /** Letters of this word that had a wrong key at least once. */
-  count: number;
-}
-
-export interface MissedKey {
-  /** The letter that should have been typed ("space" for a space). */
-  key: string;
-  count: number;
-}
+import type { MissedKey, MissedWord } from '../types/mistakes';
 
 /** How many missed keys the results show. */
 export const MISSED_KEYS_LIMIT = 6;

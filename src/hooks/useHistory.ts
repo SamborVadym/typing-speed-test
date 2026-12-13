@@ -1,13 +1,7 @@
 import { useCallback, useMemo } from 'react';
-import {
-  addResult,
-  getBestResult,
-  HISTORY_KEY,
-  isHistory,
-  isNewBest,
-  type TestResult,
-} from '../utils/history';
+import { addResult, getBestResult, HISTORY_KEY, isHistory, isNewBest } from '../utils/history';
 import { useSessionState } from './useSessionState';
+import type { TestResult } from '../types/results';
 
 const EMPTY_HISTORY: TestResult[] = [];
 

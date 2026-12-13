@@ -1,10 +1,10 @@
 import { Fragment, memo, useMemo } from 'react';
 import { useCaretScroll } from '../hooks/useCaretScroll';
 import { useShake } from '../hooks/useShake';
-import type { TextSizeStyle } from '../utils/appearance';
 import { charClassName } from '../utils/styles';
 import { splitIntoWords } from '../utils/text';
 import { getCharState } from '../utils/typing';
+import type { TextSizeStyle } from '../types/appearance';
 
 interface TextDisplayProps {
   text: string;

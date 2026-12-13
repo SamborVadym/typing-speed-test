@@ -1,7 +1,9 @@
-import { DURATIONS, type Duration, type Settings } from '../utils/settings';
-import { TEXT_VARIANTS, type TextVariant } from '../utils/text';
+import { DURATIONS } from '../utils/settings';
+import { TEXT_VARIANTS } from '../utils/text';
 import { optionClassName } from '../utils/styles';
 import { OptionGroup } from './OptionGroup';
+import type { Duration, Settings } from '../types/settings';
+import type { TextVariant } from '../types/text';
 
 const DURATION_OPTIONS = DURATIONS.map((duration) => ({ id: duration, label: `${duration}s` }));
 

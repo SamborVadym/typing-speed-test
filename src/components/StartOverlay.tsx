@@ -1,4 +1,4 @@
-import type { TestStatus } from '../utils/session';
+import type { TestStatus } from '../types/session';
 
 interface StartOverlayProps {
   status: TestStatus;

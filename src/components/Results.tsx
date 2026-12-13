@@ -1,6 +1,6 @@
-import type { ChartLayout } from '../utils/chart';
-import type { TestStats } from '../utils/stats';
 import { SpeedChart } from './SpeedChart';
+import type { ChartLayout } from '../types/chart';
+import type { TestStats } from '../types/results';
 
 interface ResultsProps {
   stats: TestStats;

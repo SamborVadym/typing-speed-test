@@ -1,11 +1,11 @@
-import type { KeyHeat } from '../utils/keyboard';
-import type { MissedKey, MissedWord } from '../utils/mistakes';
 import { KeyboardHeatmap } from './KeyboardHeatmap';
+import type { KeyHeatRows } from '../types/keyboard';
+import type { MissedKey, MissedWord } from '../types/mistakes';
 
 interface MistakesBreakdownProps {
   missedWords: readonly MissedWord[];
   missedKeys: readonly MissedKey[];
-  keyHeat: readonly (readonly KeyHeat[])[];
+  keyHeat: KeyHeatRows;
   onPractice: () => void;
 }
 

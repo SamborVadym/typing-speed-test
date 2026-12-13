@@ -3,8 +3,8 @@ import {
   CERTIFICATE_WIDTH,
   certificateFileName,
   drawCertificate,
-  type CertificateData,
 } from './certificate';
+import type { CertificateData } from '../types/certificate';
 
 /** A4 landscape in millimetres. */
 const PAGE_WIDTH_MM = 297;

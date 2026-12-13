@@ -1,3 +1,5 @@
+import type { HeatLevel, KeyHeat } from '../types/keyboard';
+
 /** A US QWERTY keyboard, by rows, without the shift layer. */
 export const KEYBOARD_ROWS: readonly (readonly string[])[] = [
   [...'1234567890-='],
@@ -12,15 +14,6 @@ const SHIFTED: Readonly<Record<string, string>> = {
   '!': '1', '@': '2', '#': '3', $: '4', '%': '5', '^': '6', '&': '7', '*': '8', '(': '9', ')': '0',
   _: '-', '+': '=', '{': '[', '}': ']', ':': ';', '"': "'", '<': ',', '>': '.', '?': '/',
 };
-
-/** 0 = no mistakes, 3 = the most missed key. */
-export type HeatLevel = 0 | 1 | 2 | 3;
-
-export interface KeyHeat {
-  key: string;
-  count: number;
-  level: HeatLevel;
-}
 
 /** The keyboard key that types a character, or null if it is not on the keyboard. */
 export const keyForChar = (char: string): string | null => {
