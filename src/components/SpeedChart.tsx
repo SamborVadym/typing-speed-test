@@ -1,5 +1,5 @@
-import type { ChartLayout } from '../utils/chart';
 import { CHART_SIZE } from '../utils/chart';
+import type { ChartLayout } from '../types/chart';
 
 interface SpeedChartProps {
   layout: ChartLayout;

@@ -1,9 +1,9 @@
 import { COMMON_WORDS, PARAGRAPHS } from '../data/words';
 import { createRandom, pick, randomInt, shuffle } from './random';
+import type { GeneratedText, TextVariant, TextWord } from '../types/text';
+import type { ChoiceOption } from '../types/common';
 
-export type TextVariant = 'paragraphs' | 'punctuation';
-
-export const TEXT_VARIANTS: readonly { id: TextVariant; label: string }[] = [
+export const TEXT_VARIANTS: readonly ChoiceOption<TextVariant>[] = [
   { id: 'paragraphs', label: 'Paragraphs' },
   { id: 'punctuation', label: 'Punctuation & numbers' },
 ];
@@ -63,12 +63,6 @@ export const addPunctuation = (words: readonly string[], random: () => number): 
   });
 };
 
-export interface GeneratedText {
-  text: string;
-  /** Indexes where a new paragraph starts (after the first one). The text between them is a space. */
-  paragraphStarts: number[];
-}
-
 /** Shuffled paragraphs, reshuffled and repeated until the text is long enough. */
 export const generateParagraphs = (minLength: number, random: () => number): GeneratedText => {
   const paragraphs: string[] = [];
@@ -103,13 +97,6 @@ export const generateText = (variant: TextVariant, seed: number): GeneratedText 
       return generateParagraphs(MIN_PARAGRAPHS_LENGTH, random);
   }
 };
-
-export interface TextWord {
-  /** Index of the word's first character in the whole text. */
-  start: number;
-  /** The word with its trailing space, if any. */
-  text: string;
-}
 
 /** Splits text into words that keep their trailing space, so the display can wrap between words. */
 export const splitIntoWords = (text: string): TextWord[] =>

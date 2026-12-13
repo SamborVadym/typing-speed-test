@@ -1,4 +1,4 @@
-import type { Theme } from '../utils/appearance';
+import type { Theme } from '../types/appearance';
 
 interface ThemeSwitchProps {
   theme: Theme;

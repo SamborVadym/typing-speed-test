@@ -1,14 +1,7 @@
-import { isTextVariant, type TextVariant } from './text';
+import { isTextVariant } from './text';
+import type { Duration, Settings } from '../types/settings';
 
 export const DURATIONS = [30, 45, 60] as const;
-export type Duration = (typeof DURATIONS)[number];
-
-export interface Settings {
-  duration: Duration;
-  variant: TextVariant;
-  /** A wrong letter blocks the caret until the right one is typed. */
-  stopOnError: boolean;
-}
 
 export const SETTINGS_KEY = 'typing-speed-test:settings';
 

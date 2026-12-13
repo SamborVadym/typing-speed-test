@@ -1,13 +1,8 @@
 import { useCallback, useEffect } from 'react';
-import {
-  APPEARANCE_KEY,
-  defaultAppearance,
-  isAppearance,
-  textSizeStyle,
-  type TextSize,
-} from '../utils/appearance';
+import { APPEARANCE_KEY, defaultAppearance, isAppearance, textSizeStyle } from '../utils/appearance';
 import { NARROW_QUERY, useMediaQuery } from './useMediaQuery';
 import { useSessionState } from './useSessionState';
+import type { TextSize } from '../types/appearance';
 
 /** Theme and text size. The theme is a class on <html>, so the page background follows it. */
 export const useAppearance = () => {

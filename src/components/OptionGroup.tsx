@@ -1,8 +1,9 @@
 import { optionClassName } from '../utils/styles';
+import type { ChoiceOption } from '../types/common';
 
 interface OptionGroupProps<T extends string | number> {
   label: string;
-  options: readonly { id: T; label: string }[];
+  options: readonly ChoiceOption<T>[];
   selected: T;
   onSelect: (id: T) => void;
 }

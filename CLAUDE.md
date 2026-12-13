@@ -7,6 +7,7 @@ This file holds only what you can't learn from the code. Don't add a map of the 
 ## How Vadym wants the code
 
 - Components only render. State, effects and event handlers go into a custom hook in `src/hooks/`; pure logic goes into `src/utils/` and gets unit tests. When a component starts to hold logic, move it out.
+- Types live in `src/types/`, one file per domain (`session`, `results`, `settings`, `certificate`, …), and are imported from there. Only a component's own props (and class state) type stays in the component file, and only while no other file uses it. Before adding a type, check `src/types/` for one that already fits.
 - Tests use Jest, not Vitest. They live in the top-level `test/` folder, mirroring `src/` (`src/utils/x.ts` → `test/utils/x.test.ts`), never next to the code. A test placed in `src/` is silently not run.
 - Keep coverage at 95% or more; CI fails below the thresholds in `jest.config.js`.
 - npm only (no pnpm or yarn here). Don't add a dependency without saying why.

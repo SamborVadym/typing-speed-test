@@ -1,14 +1,6 @@
-import { isDuration, type Duration } from './settings';
-import { isTextVariant, type TextVariant } from './text';
-
-export interface TestResult {
-  wpm: number;
-  rawWpm: number;
-  accuracy: number;
-  duration: Duration;
-  variant: TextVariant;
-  finishedAt: number;
-}
+import { isDuration } from './settings';
+import { isTextVariant } from './text';
+import type { TestResult } from '../types/results';
 
 export const HISTORY_KEY = 'typing-speed-test:history';
 export const HISTORY_LIMIT = 10;

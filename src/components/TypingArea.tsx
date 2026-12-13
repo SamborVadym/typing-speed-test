@@ -1,9 +1,9 @@
 import type { RefObject } from 'react';
-import type { TypingTest } from '../hooks/useTypingTest';
-import type { TextSizeStyle } from '../utils/appearance';
 import { LiveStats } from './LiveStats';
 import { StartOverlay } from './StartOverlay';
 import { TextDisplay } from './TextDisplay';
+import type { TextSizeStyle } from '../types/appearance';
+import type { TypingTest } from '../types/session';
 
 type TypingAreaProps = {
   textStyle: TextSizeStyle;

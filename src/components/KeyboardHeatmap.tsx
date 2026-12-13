@@ -1,8 +1,8 @@
-import type { KeyHeat } from '../utils/keyboard';
 import { heatClassName } from '../utils/styles';
+import type { KeyHeatRows } from '../types/keyboard';
 
 interface KeyboardHeatmapProps {
-  rows: readonly (readonly KeyHeat[])[];
+  rows: KeyHeatRows;
 }
 
 export const KeyboardHeatmap = ({ rows }: KeyboardHeatmapProps) => (

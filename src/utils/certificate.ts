@@ -1,19 +1,6 @@
-import type { TestResult } from './history';
 import { variantLabel } from './text';
-
-export interface CertificateData {
-  fullName: string;
-  wpm: number;
-  rawWpm: number;
-  accuracy: number;
-  mode: string;
-  date: string;
-}
-
-export interface CertificateNames {
-  firstName: string;
-  lastName: string;
-}
+import type { TestResult } from '../types/results';
+import type { CertificateData, CertificateNames } from '../types/certificate';
 
 export const NAME_MAX_LENGTH = 40;
 

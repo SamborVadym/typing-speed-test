@@ -1,6 +1,6 @@
 import { formatTime } from '../utils/format';
-import type { TestResult } from '../utils/history';
 import { variantLabel } from '../utils/text';
+import type { TestResult } from '../types/results';
 
 interface HistoryListProps {
   history: readonly TestResult[];

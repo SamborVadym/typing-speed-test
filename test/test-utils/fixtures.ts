@@ -1,4 +1,4 @@
-import type { TestResult } from '../../src/utils/history';
+import type { TestResult } from '../../src/types/results';
 
 export const makeResult = (overrides: Partial<TestResult> = {}): TestResult => ({
   wpm: 50,

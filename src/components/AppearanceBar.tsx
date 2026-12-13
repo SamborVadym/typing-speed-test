@@ -1,6 +1,7 @@
-import { TEXT_SIZES, type Appearance, type TextSize } from '../utils/appearance';
+import { TEXT_SIZES } from '../utils/appearance';
 import { OptionGroup } from './OptionGroup';
 import { ThemeSwitch } from './ThemeSwitch';
+import type { Appearance, TextSize } from '../types/appearance';
 
 interface AppearanceBarProps {
   appearance: Appearance;

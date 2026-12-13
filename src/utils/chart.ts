@@ -1,14 +1,6 @@
-import type { ProgressPoint } from './session';
 import { wordsPerMinute } from './stats';
-
-export interface ChartPoint {
-  /** Seconds since the start (1, 2, 3…). */
-  second: number;
-  /** WPM from the start up to this second. */
-  wpm: number;
-  /** Mistakes made during this second. */
-  mistakes: number;
-}
+import type { ProgressPoint } from '../types/session';
+import type { ChartLayout, ChartPoint, ChartSize } from '../types/chart';
 
 const MS_PER_SECOND = 1000;
 /** The WPM axis grows in steps of 40, so its quarter lines are whole tens. */
@@ -48,11 +40,6 @@ export const buildChartPoints = (
 export const chartMaxWpm = (points: readonly ChartPoint[]): number =>
   Math.max(WPM_STEP, Math.ceil(Math.max(0, ...points.map(({ wpm }) => wpm)) / WPM_STEP) * WPM_STEP);
 
-export interface ChartSize {
-  width: number;
-  height: number;
-}
-
 /** Where a point sits in the SVG. The first second is on the left edge. */
 export const toChartXY = (
   point: ChartPoint,
@@ -83,17 +70,6 @@ export const mistakeDotRadius = (mistakes: number): number =>
 /** Tooltip text for a second with mistakes, e.g. "4s: 2 mistakes". */
 export const mistakeLabel = (second: number, mistakes: number): string =>
   `${second}s: ${mistakes} mistake${mistakes === 1 ? '' : 's'}`;
-
-export interface ChartLayout {
-  maxWpm: number;
-  line: string;
-  /** Seconds with mistakes, drawn as red dots on the line. */
-  mistakeDots: { second: number; x: number; y: number; radius: number; label: string }[];
-  /** Horizontal guide lines with their WPM labels. */
-  gridLines: { wpm: number; y: number }[];
-  /** Labels on the time axis. */
-  timeLabels: { second: number; x: number }[];
-}
 
 export const CHART_SIZE: ChartSize = { width: 600, height: 160 };
 const TIME_LABEL_STEP = 10;

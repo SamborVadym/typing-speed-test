@@ -14,19 +14,15 @@ import {
   handleInput,
   handleTick,
   startSession,
-  type TestSession,
-  type TestStatus,
 } from '../utils/session';
-import {
-  defaultSettings,
-  isSettings,
-  SETTINGS_KEY,
-  type Duration,
-} from '../utils/settings';
+import { defaultSettings, isSettings, SETTINGS_KEY } from '../utils/settings';
 import { computeStats } from '../utils/stats';
-import { generateText, type TextVariant } from '../utils/text';
+import { generateText } from '../utils/text';
 import { useHistory } from './useHistory';
 import { useSessionState } from './useSessionState';
+import type { TestSession, TestStatus } from '../types/session';
+import type { Duration } from '../types/settings';
+import type { TextVariant } from '../types/text';
 
 export const TICK_MS = 100;
 
@@ -279,5 +275,3 @@ export const useTypingTest = () => {
     practiceMissedWords,
   };
 };
-
-export type TypingTest = ReturnType<typeof useTypingTest>;

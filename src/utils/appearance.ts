@@ -1,30 +1,15 @@
-export type Theme = 'dark' | 'light';
-export type TextSize = 'small' | 'medium' | 'large';
-
-export interface Appearance {
-  theme: Theme;
-  textSize: TextSize;
-}
+import type { Appearance, TextSize, TextSizeStyle, Theme } from '../types/appearance';
+import type { ChoiceOption } from '../types/common';
 
 export const APPEARANCE_KEY = 'typing-speed-test:appearance';
 
 export const defaultAppearance: Appearance = { theme: 'dark', textSize: 'medium' };
 
-export const TEXT_SIZES: readonly { id: TextSize; label: string }[] = [
+export const TEXT_SIZES: readonly ChoiceOption<TextSize>[] = [
   { id: 'small', label: 'Small' },
   { id: 'medium', label: 'Medium' },
   { id: 'large', label: 'Large' },
 ];
-
-export interface TextSizeStyle {
-  /** Classes of the text box: font size, line height and a height of 6 lines. */
-  box: string;
-  /** Classes of an empty line between paragraphs. */
-  paragraphBreak: string;
-  caret: string;
-  /** One line in pixels, for scrolling the caret's line into view. */
-  lineHeightPx: number;
-}
 
 /** On a narrow screen the box shows 4 shorter lines, so it fits above the on-screen keyboard. */
 const COMPACT_TEXT_SIZE_STYLES: Record<TextSize, TextSizeStyle> = {
